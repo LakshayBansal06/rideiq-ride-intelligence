@@ -1,0 +1,168 @@
+/// Fact: next-week zone x band slots with forecast, 10+ min share, weekly driver arrivals and supply tier
+table Plan
+	lineageTag: 0ec6e988-98f5-5bf2-8312-c753e4888c74
+
+	column SlotKey
+		dataType: int64
+		isHidden
+		lineageTag: 223f4ffa-6e11-5b2a-96e2-6ee8c48e9b58
+		summarizeBy: none
+		sourceColumn: SlotKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ZoneID
+		dataType: int64
+		isHidden
+		lineageTag: dbf8262e-e820-5848-9cb3-4535e039de7f
+		summarizeBy: none
+		sourceColumn: ZoneID
+
+		annotation SummarizationSetBy = Automatic
+
+	column TimeBand
+		dataType: string
+		lineageTag: a42279d6-8861-51b7-8af1-87a895f92c4a
+		summarizeBy: none
+		sourceColumn: TimeBand
+		sortByColumn: BandSort
+
+		annotation SummarizationSetBy = Automatic
+
+	column BandSort
+		dataType: int64
+		isHidden
+		lineageTag: 15e5b3fc-a18e-54c8-bd93-65a24ec81bb8
+		summarizeBy: none
+		sourceColumn: BandSort
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trips28
+		dataType: double
+		isHidden
+		lineageTag: 339f0baf-6f9b-5f96-a47a-304017cce1f3
+		summarizeBy: none
+		sourceColumn: Trips28
+
+		annotation SummarizationSetBy = Automatic
+
+	column ForecastTrips7d
+		dataType: double
+		isHidden
+		lineageTag: 5eea61e6-d57d-5769-8c27-ef65f2f89a41
+		summarizeBy: none
+		sourceColumn: ForecastTrips7d
+
+		annotation SummarizationSetBy = Automatic
+
+	column AvgWaitMin
+		dataType: double
+		isHidden
+		lineageTag: ca08d8c8-5cd2-5eef-a644-f74e19199a5c
+		summarizeBy: none
+		sourceColumn: AvgWaitMin
+
+		annotation SummarizationSetBy = Automatic
+
+	column LongWaitRate
+		dataType: double
+		isHidden
+		lineageTag: 3a8e9896-110a-50bd-95e4-6218b854b439
+		summarizeBy: none
+		sourceColumn: LongWaitRate
+
+		annotation SummarizationSetBy = Automatic
+
+	column TripsAtRisk7d
+		dataType: double
+		isHidden
+		lineageTag: e7d076ce-7f78-5594-8747-8d405900660c
+		summarizeBy: none
+		sourceColumn: TripsAtRisk7d
+
+		annotation SummarizationSetBy = Automatic
+
+	column AvgTripMin
+		dataType: double
+		isHidden
+		lineageTag: 7ab9f595-a969-5f28-abf9-473efe6ec473
+		summarizeBy: none
+		sourceColumn: AvgTripMin
+
+		annotation SummarizationSetBy = Automatic
+
+	column ArrivalsWeek
+		dataType: double
+		isHidden
+		lineageTag: 7f8d2873-b853-594a-8088-755fa91626f1
+		summarizeBy: none
+		sourceColumn: ArrivalsWeek
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tier
+		dataType: int64
+		isHidden
+		lineageTag: 62c9e819-36ba-50ed-9144-9eb799dfcff7
+		summarizeBy: none
+		sourceColumn: Tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column Beta
+		dataType: double
+		isHidden
+		lineageTag: a9968cb8-8bff-52aa-813a-1c55ce951e90
+		summarizeBy: none
+		sourceColumn: Beta
+
+		annotation SummarizationSetBy = Automatic
+
+	column InPlan
+		dataType: int64
+		lineageTag: c0c36a79-bd1d-536e-acb1-d5727fa6fa75
+		summarizeBy: none
+		sourceColumn: InPlan
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rank
+		dataType: int64
+		lineageTag: b2d0ce93-0dd9-50ef-9f16-ca58b58e977a
+		summarizeBy: none
+		sourceColumn: Rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column FirstStepRate
+		dataType: double
+		isHidden
+		lineageTag: f69b85cf-137e-5140-92c1-07dee8a6b24b
+		summarizeBy: none
+		sourceColumn: FirstStepRate
+
+		annotation SummarizationSetBy = Automatic
+
+	column AvgFare
+		dataType: double
+		isHidden
+		lineageTag: fadc2c11-b981-50b2-9b4b-db711c77a9ad
+		summarizeBy: none
+		sourceColumn: AvgFare
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Plan = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fact_plan.parquet")),
+				    Selected = Table.SelectColumns(Source, {"SlotKey", "ZoneID", "TimeBand", "BandSort", "Trips28", "ForecastTrips7d", "AvgWaitMin", "LongWaitRate", "TripsAtRisk7d", "AvgTripMin", "ArrivalsWeek", "Tier", "Beta", "InPlan", "Rank", "FirstStepRate", "AvgFare"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"SlotKey", Int64.Type}, {"ZoneID", Int64.Type}, {"TimeBand", type text}, {"BandSort", Int64.Type}, {"Trips28", type number}, {"ForecastTrips7d", type number}, {"AvgWaitMin", type number}, {"LongWaitRate", type number}, {"TripsAtRisk7d", type number}, {"AvgTripMin", type number}, {"ArrivalsWeek", type number}, {"Tier", Int64.Type}, {"Beta", type number}, {"InPlan", Int64.Type}, {"Rank", Int64.Type}, {"FirstStepRate", type number}, {"AvgFare", type number}}, "en-US"),
+				    Result = Typed
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

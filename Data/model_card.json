@@ -1,0 +1,139 @@
+{
+  "grain": "zone x time band x day (airports excluded)",
+  "series": 1545,
+  "backtest_origins": [
+    "2026-09-02",
+    "2026-09-09",
+    "2026-09-16",
+    "2026-09-23"
+  ],
+  "validation_folds": "first 2 weeks",
+  "test_folds": "last 2 weeks",
+  "metric": "WAPE = sum|error| / sum(actual)",
+  "validation_wape": {
+    "Seasonal naive (same weekday last week)": 0.1491,
+    "Holiday-aware seasonal naive": 0.1376,
+    "Mean of last 3 same weekdays (holiday-aware)": 0.1326,
+    "Gradient boosting on lagged features": 0.1378
+  },
+  "test_wape": {
+    "Seasonal naive (same weekday last week)": 0.1115,
+    "Holiday-aware seasonal naive": 0.1115,
+    "Mean of last 3 same weekdays (holiday-aware)": 0.1072,
+    "Gradient boosting on lagged features": 0.1045
+  },
+  "selected": "Mean of last 3 same weekdays (holiday-aware)",
+  "selected_key": "Mean3",
+  "test_wape_selected": 0.1072,
+  "test_wape_naive": 0.1115,
+  "test_wape_ml": 0.1045,
+  "diff_vs_naive_ci90": [
+    -0.0121,
+    0.0021
+  ],
+  "diff_vs_ml_ci90": [
+    0.0005,
+    0.0047
+  ],
+  "borough_day_ape_p50": 0.0401,
+  "borough_day_ape_p90": 0.1025,
+  "data": {
+    "2026-07": {
+      "raw": 20921249,
+      "kept": 20649019,
+      "airport": 780998,
+      "scheduled": 11443
+    },
+    "2026-08": {
+      "raw": 20493480,
+      "kept": 20248509,
+      "airport": 791662,
+      "scheduled": 10280
+    },
+    "2026-09": {
+      "raw": 20987681,
+      "kept": 20714739,
+      "airport": 815080,
+      "scheduled": 14148
+    }
+  },
+  "totals": {
+    "raw": 62402410,
+    "kept": 61612267,
+    "airport": 2387740,
+    "scheduled": 35871
+  },
+  "service_rules": "Clean trips exclude airport pickups (EWR, JFK, LGA) and request-to-pickup gaps of 30+ min (likely scheduled). Long wait = 10+ min.",
+  "plan_rule": "Extra driver-hours added in steps of 10% of a slot's weekly driver arrivals; rescues = forecast trips x drop in 10+ min share when waits scale by (1 + extra/arrivals)^elasticity; steps filled best-first",
+  "elasticity": {
+    "overall": {
+      "beta": -0.0781,
+      "ci90": [
+        -0.0872,
+        -0.0661
+      ]
+    },
+    "tiers": {
+      "0": {
+        "beta": -0.0417,
+        "ci90": [
+          -0.0494,
+          -0.0354
+        ],
+        "zones": 64,
+        "arrivals_per_hour": [
+          3.8,
+          37.0
+        ]
+      },
+      "1": {
+        "beta": -0.051,
+        "ci90": [
+          -0.0584,
+          -0.042
+        ],
+        "zones": 63,
+        "arrivals_per_hour": [
+          37.0,
+          75.1
+        ]
+      },
+      "2": {
+        "beta": -0.0673,
+        "ci90": [
+          -0.0746,
+          -0.0577
+        ],
+        "zones": 63,
+        "arrivals_per_hour": [
+          75.1,
+          129.8
+        ]
+      },
+      "3": {
+        "beta": -0.1227,
+        "ci90": [
+          -0.1395,
+          -0.1025
+        ],
+        "zones": 64,
+        "arrivals_per_hour": [
+          129.8,
+          337.9
+        ]
+      }
+    },
+    "n_zone_hours": 522711
+  },
+  "plan": {
+    "slots": 1507,
+    "slots_in_plan": 1426,
+    "structural_slots": 32,
+    "max_hours": 4058018,
+    "at_risk_in_plan": 525329,
+    "at_risk_all": 526654,
+    "floor_trips7d": 150,
+    "floor_atrisk": 15
+  },
+  "weather_method": "OLS on log outcome with wet-hour dummy + hour-of-week + date fixed effects, per borough; 90% CI from 120 day-clustered bootstrap draws"
+}

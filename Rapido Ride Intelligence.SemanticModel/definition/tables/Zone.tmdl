@@ -1,0 +1,113 @@
+/// Dimension: 265 TLC taxi zones
+table Zone
+	lineageTag: be17c2ba-104d-5e73-9964-d3d11fdc179c
+
+	column ZoneID
+		dataType: int64
+		isHidden
+		lineageTag: debe02ba-65a3-5ffd-8257-f4324daf9766
+		summarizeBy: none
+		sourceColumn: ZoneID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Borough
+		dataType: string
+		isHidden
+		lineageTag: 43afd145-0478-5c20-8f51-636f30097f6c
+		summarizeBy: none
+		sourceColumn: Borough
+
+		annotation SummarizationSetBy = Automatic
+
+	column Zone
+		dataType: string
+		lineageTag: aa49ee99-5fdb-5b7e-a700-7c64ae567892
+		summarizeBy: none
+		sourceColumn: Zone
+
+		annotation SummarizationSetBy = Automatic
+
+	column ServiceZone
+		dataType: string
+		lineageTag: a0e2ba5c-4a64-5015-8f0d-fb6ca2351480
+		summarizeBy: none
+		sourceColumn: ServiceZone
+
+		annotation SummarizationSetBy = Automatic
+
+	column MapX
+		dataType: double
+		isHidden
+		lineageTag: 1c9a9052-29a8-58cf-aaa3-851e25db1c3d
+		summarizeBy: none
+		sourceColumn: MapX
+
+		annotation SummarizationSetBy = Automatic
+
+	column MapY
+		dataType: double
+		isHidden
+		lineageTag: f9e902b4-f944-5d62-a967-a5b2765a6de4
+		summarizeBy: none
+		sourceColumn: MapY
+
+		annotation SummarizationSetBy = Automatic
+
+	column Latitude
+		dataType: double
+		isHidden
+		lineageTag: 88728a83-4a42-571d-a0b5-3eee516ce2e6
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: Latitude
+
+		annotation SummarizationSetBy = Automatic
+
+	column Longitude
+		dataType: double
+		isHidden
+		lineageTag: ea35566f-06a6-5bf2-b342-beff7d736891
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: Longitude
+
+		annotation SummarizationSetBy = Automatic
+
+	column ZoneType
+		dataType: string
+		lineageTag: eb816929-4b1c-5612-86db-52c09cf341be
+		summarizeBy: none
+		sourceColumn: ZoneType
+
+		annotation SummarizationSetBy = Automatic
+
+	column ZoneLabel
+		dataType: string
+		lineageTag: 3e6c6edd-be09-5466-97fa-ee82ff86caed
+		summarizeBy: none
+		sourceColumn: ZoneLabel
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsAirport
+		dataType: string
+		lineageTag: e17501a2-33c1-54cc-b3d2-e6f8536b739b
+		summarizeBy: none
+		sourceColumn: IsAirport
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Zone = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_zone.parquet")),
+				    Selected = Table.SelectColumns(Source, {"ZoneID", "Borough", "Zone", "ServiceZone", "MapX", "MapY", "Latitude", "Longitude", "ZoneType", "ZoneLabel", "IsAirport"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"ZoneID", Int64.Type}, {"Borough", type text}, {"Zone", type text}, {"ServiceZone", type text}, {"MapX", type number}, {"MapY", type number}, {"Latitude", type number}, {"Longitude", type number}, {"ZoneType", type text}, {"ZoneLabel", type text}, {"IsAirport", type text}}, "en-US"),
+				    Result = Typed
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

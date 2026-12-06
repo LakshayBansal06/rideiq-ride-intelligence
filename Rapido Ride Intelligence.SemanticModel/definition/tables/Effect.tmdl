@@ -1,0 +1,27 @@
+table Effect
+	lineageTag: 7c530181-ea6a-57c2-8e02-1e78c2095477
+
+	column 'Effect size'
+		dataType: string
+		lineageTag: 639c984a-e1a1-552e-9d81-867958c38edb
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Effect size]
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order
+		dataType: int64
+		isHidden
+		lineageTag: 3aa863a4-9c5f-51f9-8e24-ce32c0f3f5b8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Effect = calculated
+		mode: import
+		source = DATATABLE ( "Effect size", STRING, "Order", INTEGER, { { "Measured", 1 }, { "Best case", 2 } } )
+

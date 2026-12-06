@@ -1,0 +1,116 @@
+/// Fact: +10% driver-hour steps per slot, ordered best-first by long waits avoided per extra hour
+table PlanStep
+	lineageTag: f8187c12-4316-59b0-906f-40d96b2993c6
+
+	column SlotKey
+		dataType: int64
+		isHidden
+		lineageTag: dd5edf42-c918-52bf-8f83-764d049651ee
+		summarizeBy: none
+		sourceColumn: SlotKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ZoneID
+		dataType: int64
+		isHidden
+		lineageTag: 6652e115-1de5-5360-a0ca-ff3c2011b2b6
+		summarizeBy: none
+		sourceColumn: ZoneID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Step
+		dataType: int64
+		isHidden
+		lineageTag: db5d264f-de86-5dc5-a84b-467078706f09
+		summarizeBy: none
+		sourceColumn: Step
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order
+		dataType: int64
+		isHidden
+		lineageTag: d62d5a0f-3a50-53a3-8464-7726251a2100
+		summarizeBy: none
+		sourceColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hours
+		dataType: double
+		isHidden
+		lineageTag: 13fcc18d-86b3-5881-a263-82e9919290b4
+		summarizeBy: none
+		sourceColumn: Hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column CumHours
+		dataType: double
+		isHidden
+		lineageTag: 29f1104f-d61d-5e56-a695-47faff3802f0
+		summarizeBy: none
+		sourceColumn: CumHours
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rescued
+		dataType: double
+		isHidden
+		lineageTag: 66535d48-6cfc-5c99-bec9-1ea545033672
+		summarizeBy: none
+		sourceColumn: Rescued
+
+		annotation SummarizationSetBy = Automatic
+
+	column RescuedLo
+		dataType: double
+		isHidden
+		lineageTag: 3ccf1b09-8af2-52c7-b5eb-d3f54ef18693
+		summarizeBy: none
+		sourceColumn: RescuedLo
+
+		annotation SummarizationSetBy = Automatic
+
+	column RescuedHi
+		dataType: double
+		isHidden
+		lineageTag: bc2c214f-6a1f-5aea-b6f8-a0ca55fd3ca6
+		summarizeBy: none
+		sourceColumn: RescuedHi
+
+		annotation SummarizationSetBy = Automatic
+
+	column RescuedBest
+		dataType: double
+		isHidden
+		lineageTag: b3c408b8-98a0-5ee8-908b-1affbdba9189
+		summarizeBy: none
+		sourceColumn: RescuedBest
+
+		annotation SummarizationSetBy = Automatic
+
+	column Rate
+		dataType: double
+		isHidden
+		lineageTag: 385f8f47-51ac-5cba-9c2d-82cb6a8923e9
+		summarizeBy: none
+		sourceColumn: Rate
+
+		annotation SummarizationSetBy = Automatic
+
+	partition PlanStep = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fact_plan_step.parquet")),
+				    Selected = Table.SelectColumns(Source, {"SlotKey", "ZoneID", "Step", "Order", "Hours", "CumHours", "Rescued", "RescuedLo", "RescuedHi", "RescuedBest", "Rate"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"SlotKey", Int64.Type}, {"ZoneID", Int64.Type}, {"Step", Int64.Type}, {"Order", Int64.Type}, {"Hours", type number}, {"CumHours", type number}, {"Rescued", type number}, {"RescuedLo", type number}, {"RescuedHi", type number}, {"RescuedBest", type number}, {"Rate", type number}}, "en-US"),
+				    Result = Typed
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

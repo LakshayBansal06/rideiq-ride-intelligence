@@ -1,0 +1,42 @@
+/// Role-playing dimension: drop-off zone
+table 'Drop Zone'
+	lineageTag: a58aa892-be61-58e7-8951-f39312c1cc04
+
+	column ZoneID
+		dataType: int64
+		isHidden
+		lineageTag: eccc4aae-bfea-59db-ab73-bf063304d8c0
+		summarizeBy: none
+		sourceColumn: ZoneID
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Drop Zone'
+		dataType: string
+		lineageTag: dbc2f8c9-02ec-56cb-85da-c660331208c4
+		summarizeBy: none
+		sourceColumn: Drop Zone
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Drop Borough'
+		dataType: string
+		lineageTag: 2f8c2a6d-bbc5-5156-9619-e04811fd9915
+		summarizeBy: none
+		sourceColumn: Drop Borough
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Drop Zone' = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_zone.parquet")),
+				    Selected = Table.SelectColumns(Source, {"ZoneID", "Zone", "Borough"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"ZoneID", Int64.Type}, {"Zone", type text}, {"Borough", type text}}, "en-US"),
+				    Result = Table.RenameColumns(Typed, {{"Zone", "Drop Zone"}, {"Borough", "Drop Borough"}})
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

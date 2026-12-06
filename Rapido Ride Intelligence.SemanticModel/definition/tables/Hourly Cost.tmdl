@@ -1,0 +1,27 @@
+table 'Hourly Cost'
+	lineageTag: deab086e-ef09-53b0-9391-81ea83c73493
+
+	column Cost
+		dataType: double
+		isHidden
+		lineageTag: b28cc897-6622-590a-b623-4120b6ecddbf
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Cost]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Cost / driver-hour'
+		dataType: string
+		lineageTag: 84f1ed37-e506-540c-afd5-dae9b68973f1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Cost / driver-hour]
+		sortByColumn: Cost
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Hourly Cost' = calculated
+		mode: import
+		source = DATATABLE ( "Cost", DOUBLE, "Cost / driver-hour", STRING, { { 2, "$2" }, { 5, "$5" }, { 10, "$10" }, { 20, "$20" } } )
+

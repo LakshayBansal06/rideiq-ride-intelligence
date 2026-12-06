@@ -1,0 +1,17 @@
+table 'Wait Minute'
+	lineageTag: 7dc7ba6e-da39-56b2-ab7c-2c423ca715f7
+
+	column Minute
+		dataType: int64
+		isHidden
+		lineageTag: b34ff110-d649-5371-bd3d-bd70b602fa9c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Minute]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Wait Minute' = calculated
+		mode: import
+		source = SELECTCOLUMNS ( GENERATESERIES ( 0, 29, 1 ), "Minute", [Value] )
+

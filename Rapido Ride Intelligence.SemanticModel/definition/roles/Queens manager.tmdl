@@ -1,0 +1,8 @@
+/// Row-level security: sees only Queens (filters Zone, trips, plan, forecast and weather through Borough)
+role 'Queens manager'
+	modelPermission: read
+
+	tablePermission Borough = [Borough] == "Queens"
+
+	annotation PBI_Id = ac45f9f97b1f577b81950ba734435bf7
+

@@ -1,0 +1,40 @@
+relationship 65907303-b792-5f28-85bb-62e1530551f8
+	fromColumn: ZoneHour.ZoneID
+	toColumn: Zone.ZoneID
+
+relationship df99c10b-99b9-531d-a441-797949871fb4
+	fromColumn: ZoneHour.Date
+	toColumn: Date.Date
+
+relationship 76ddddee-05f4-5ef7-b75a-590080c920b3
+	fromColumn: ZoneHour.Hour
+	toColumn: Hour.Hour
+
+relationship b2ab4908-d709-5b96-a9da-8f91ca4b919e
+	fromColumn: Zone.Borough
+	toColumn: Borough.Borough
+
+relationship 261c46f8-627a-510d-8a35-563b46a9c43e
+	fromColumn: Forecast.Borough
+	toColumn: Borough.Borough
+
+relationship 2048f277-3eef-53e6-af60-5159fcbf5001
+	fromColumn: Plan.ZoneID
+	toColumn: Zone.ZoneID
+
+relationship eaba344e-59b7-5ecc-91b8-28f6d8a83bc7
+	fromColumn: OD.PickupZoneID
+	toColumn: Zone.ZoneID
+
+relationship 6e55b677-f6fc-523f-ace7-674e4e4d8d01
+	fromColumn: OD.DropZoneID
+	toColumn: 'Drop Zone'.ZoneID
+
+relationship ec1f23f8-70ee-565b-88fd-37015632a10b
+	fromColumn: WeatherEffect.Borough
+	toColumn: Borough.Borough
+
+relationship b72783e0-2ae3-5835-a92d-0adda43c80f3
+	fromColumn: PlanStep.SlotKey
+	toColumn: Plan.SlotKey
+

@@ -1,0 +1,35 @@
+/// Dimension: borough
+table Borough
+	lineageTag: c2557d32-07ed-56be-a184-f3d872a1fe78
+
+	column Borough
+		dataType: string
+		lineageTag: 69736317-f6b3-5c4b-94d3-f8dd055224ef
+		summarizeBy: none
+		sourceColumn: Borough
+		sortByColumn: BoroughSort
+
+		annotation SummarizationSetBy = Automatic
+
+	column BoroughSort
+		dataType: int64
+		isHidden
+		lineageTag: 0916dfc5-22be-58ce-8556-f514cd1d2083
+		summarizeBy: none
+		sourceColumn: BoroughSort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Borough = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "dim_zone.parquet")),
+				    Distinct = Table.Distinct(Table.SelectColumns(Source, {"Borough"})),
+				    Typed = Table.TransformColumnTypes(Distinct, {{"Borough", type text}}),
+				    Result = Table.AddColumn(Typed, "BoroughSort", each List.PositionOf({"Manhattan", "Brooklyn", "Queens", "Bronx", "Staten Island", "EWR", "Unknown"}, [Borough]) + 1, Int64.Type)
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

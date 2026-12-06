@@ -1,0 +1,128 @@
+/// Fact: borough-day roll-up of the zone x band forecast backtest + next 7 days
+table Forecast
+	lineageTag: 4a7c9691-b341-5f4a-8453-5970bc833fd6
+
+	column Borough
+		dataType: string
+		isHidden
+		lineageTag: f3d3a1f4-6adc-5339-842d-b75c7586d41b
+		summarizeBy: none
+		sourceColumn: Borough
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		formatString: d mmm
+		lineageTag: 00fdcdb0-ea97-598a-b85a-2d0752406915
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Type
+		dataType: string
+		lineageTag: a6fcc4be-3fac-5397-9737-a3cd0529ea0c
+		summarizeBy: none
+		sourceColumn: Type
+
+		annotation SummarizationSetBy = Automatic
+
+	column Origin
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: c3146966-53ec-5ad9-bdac-6c9a95c25020
+		summarizeBy: none
+		sourceColumn: Origin
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Horizon
+		dataType: int64
+		lineageTag: f5f67ef2-fddb-54e3-be7c-9efd4d0281f2
+		summarizeBy: none
+		sourceColumn: Horizon
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trips
+		dataType: double
+		isHidden
+		lineageTag: cfdae2d4-54c6-5177-8036-d8d4b876180d
+		summarizeBy: none
+		sourceColumn: Trips
+
+		annotation SummarizationSetBy = Automatic
+
+	column Model
+		dataType: double
+		isHidden
+		lineageTag: a01f35f4-fada-562d-bc31-3ace0d5d1ab6
+		summarizeBy: none
+		sourceColumn: Model
+
+		annotation SummarizationSetBy = Automatic
+
+	column ML
+		dataType: double
+		isHidden
+		lineageTag: fe3f0f95-5b4b-5374-8dfc-aa23c2da7637
+		summarizeBy: none
+		sourceColumn: ML
+
+		annotation SummarizationSetBy = Automatic
+
+	column Naive
+		dataType: double
+		isHidden
+		lineageTag: 916173fb-d4fe-597b-8eae-750b4263fa52
+		summarizeBy: none
+		sourceColumn: Naive
+
+		annotation SummarizationSetBy = Automatic
+
+	column Lower
+		dataType: double
+		isHidden
+		lineageTag: 06b3b103-6c96-5b72-9d3e-085cb16fbae8
+		summarizeBy: none
+		sourceColumn: Lower
+
+		annotation SummarizationSetBy = Automatic
+
+	column Upper
+		dataType: double
+		isHidden
+		lineageTag: 1d136237-be2c-5705-a8b2-a42ea9d1e90b
+		summarizeBy: none
+		sourceColumn: Upper
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayLabel
+		dataType: string
+		lineageTag: 93ab5f87-8449-5ead-a4fc-787383375cb5
+		summarizeBy: none
+		sourceColumn: DayLabel
+		sortByColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Forecast = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fact_forecast.parquet")),
+				    Selected = Table.SelectColumns(Source, {"Borough", "Date", "Type", "Origin", "Horizon", "Trips", "Model", "ML", "Naive", "Lower", "Upper"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"Borough", type text}, {"Date", type date}, {"Type", type text}, {"Origin", type date}, {"Horizon", Int64.Type}, {"Trips", type number}, {"Model", type number}, {"ML", type number}, {"Naive", type number}, {"Lower", type number}, {"Upper", type number}}, "en-US"),
+				    Result = Table.AddColumn(Typed, "DayLabel", each Date.ToText([Date], "ddd d MMM", "en-US"), type text)
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

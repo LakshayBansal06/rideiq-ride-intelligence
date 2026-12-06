@@ -1,0 +1,27 @@
+table 'Trend Metric'
+	lineageTag: 56a93ee9-61ec-5cca-8e62-afb6fb19545f
+
+	column Metric
+		dataType: string
+		lineageTag: 38ca14f9-5374-5c64-bb19-51036c23836e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Metric]
+		sortByColumn: Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column Order
+		dataType: int64
+		isHidden
+		lineageTag: 4b2214f5-0501-5654-8120-98e93d15dc25
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Order]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Trend Metric' = calculated
+		mode: import
+		source = DATATABLE ( "Metric", STRING, "Order", INTEGER, { { "Trips", 1 }, { "Spend", 2 }, { "Pay", 3 }, { "Waits", 4 } } )
+

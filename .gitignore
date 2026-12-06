@@ -1,0 +1,17 @@
+# Power BI local state and data cache
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Raw inputs: TLC trip files and their aggregation caches are large; small public inputs are kept
+Data/raw/*
+!Data/raw/taxi_zone_lookup.csv
+!Data/raw/taxi_zones.zip
+!Data/raw/weather_*.json
+
+# Earlier synthetic version's data, personal files, drafts
+Data/legacy_synthetic/
+raw_zip/
+linkedin/
+
+__pycache__/
+*.pyc

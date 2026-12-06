@@ -1,0 +1,27 @@
+table 'Loss Share'
+	lineageTag: 0c062579-1014-5dc1-aa14-71497723d8bc
+
+	column Share
+		dataType: double
+		isHidden
+		lineageTag: 62c67e73-fcca-5ab8-a2cd-4747498f84f9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Share]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Riders lost after long wait'
+		dataType: string
+		lineageTag: 8f19097b-ca9c-5d0b-8a84-5a6b980c1aad
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Riders lost after long wait]
+		sortByColumn: Share
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Loss Share' = calculated
+		mode: import
+		source = DATATABLE ( "Share", DOUBLE, "Riders lost after long wait", STRING, { { 0.05, "5%" }, { 0.10, "10%" }, { 0.15, "15%" }, { 0.25, "25%" }, { 0.40, "40%" } } )
+

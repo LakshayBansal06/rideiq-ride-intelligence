@@ -1,0 +1,108 @@
+/// Dimension: calendar (marked as date table)
+table Date
+	lineageTag: 30c46492-b35c-5afc-97ee-3ed9b539e294
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: d mmm yyyy
+		lineageTag: 65a4801e-13a6-5ffc-a961-afe02f79587d
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MonthNo
+		dataType: int64
+		isHidden
+		lineageTag: 94e2ccda-13df-565a-8199-2d2097ec6bf1
+		summarizeBy: none
+		sourceColumn: MonthNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: string
+		lineageTag: 99cb0ab7-3cd4-52a5-a706-004cf70df255
+		summarizeBy: none
+		sourceColumn: Month
+		sortByColumn: MonthNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekStart
+		dataType: dateTime
+		formatString: d mmm
+		lineageTag: 38c01f65-69d7-56e6-9207-2db74be0e5b1
+		summarizeBy: none
+		sourceColumn: WeekStart
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column DayOfWeekNo
+		dataType: int64
+		isHidden
+		lineageTag: 45734526-fbdb-5d36-93fc-e2aced8e90e8
+		summarizeBy: none
+		sourceColumn: DayOfWeekNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayName
+		dataType: string
+		lineageTag: 701ae885-b687-5c97-af2b-5fc20e2c1b50
+		summarizeBy: none
+		sourceColumn: DayName
+		sortByColumn: DayOfWeekNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayShort
+		dataType: string
+		lineageTag: b373cc41-66a4-5b95-9e45-827e8bcea1f9
+		summarizeBy: none
+		sourceColumn: DayShort
+		sortByColumn: DayOfWeekNo
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayType
+		dataType: string
+		lineageTag: d4480585-8a4f-56f3-a5fd-ae8955335d6d
+		summarizeBy: none
+		sourceColumn: DayType
+
+		annotation SummarizationSetBy = Automatic
+
+	column Holiday
+		dataType: string
+		lineageTag: 68e5f40a-d426-5789-be16-57255a1434a3
+		summarizeBy: none
+		sourceColumn: Holiday
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Date = m
+		mode: import
+		source =
+				let
+				    Dates = List.Dates(#date(2026, 7, 1), 92, #duration(1, 0, 0, 0)),
+				    Base = Table.TransformColumnTypes(Table.FromList(Dates, Splitter.SplitByNothing(), {"Date"}), {{"Date", type date}}),
+				    AddMonthNo = Table.AddColumn(Base, "MonthNo", each Date.Month([Date]), Int64.Type),
+				    AddMonth = Table.AddColumn(AddMonthNo, "Month", each Date.ToText([Date], "MMM yyyy", "en-US"), type text),
+				    AddWeek = Table.AddColumn(AddMonth, "WeekStart", each Date.StartOfWeek([Date], Day.Monday), type date),
+				    AddDow = Table.AddColumn(AddWeek, "DayOfWeekNo", each Date.DayOfWeek([Date], Day.Monday) + 1, Int64.Type),
+				    AddName = Table.AddColumn(AddDow, "DayName", each Date.ToText([Date], "dddd", "en-US"), type text),
+				    AddShort = Table.AddColumn(AddName, "DayShort", each Date.ToText([Date], "ddd", "en-US"), type text),
+				    AddType = Table.AddColumn(AddShort, "DayType", each if [DayOfWeekNo] >= 6 then "Weekend" else "Weekday", type text),
+				    Result = Table.AddColumn(AddType, "Holiday", each if List.Contains({#date(2026, 7, 3), #date(2026, 7, 4), #date(2026, 9, 7)}, [Date]) then "Holiday" else "Regular day", type text)
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

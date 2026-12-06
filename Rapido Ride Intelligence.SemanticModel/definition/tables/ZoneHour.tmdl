@@ -1,0 +1,478 @@
+/// Fact: completed trips by pickup zone x date x hour x company (all 61.6M trips, aggregated)
+table ZoneHour
+	lineageTag: d062a7f6-f1d5-5a92-8128-88a473e7db41
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: Short Date
+		lineageTag: e42a09d8-1c76-57c3-809c-91cf0b01187f
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Hour
+		dataType: int64
+		isHidden
+		lineageTag: 484d6928-1527-5a31-a409-7f114d341060
+		summarizeBy: none
+		sourceColumn: Hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column ZoneID
+		dataType: int64
+		isHidden
+		lineageTag: cdd9613a-3a33-5e2c-b468-a23fc232cf75
+		summarizeBy: none
+		sourceColumn: ZoneID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Company
+		dataType: string
+		lineageTag: 21013a0c-b6ef-5363-8f25-7d1ba93f2c7b
+		summarizeBy: none
+		sourceColumn: Company
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trips
+		dataType: int64
+		isHidden
+		lineageTag: f7321dd0-1f65-59f5-82e3-4cf5be2d70c0
+		summarizeBy: none
+		sourceColumn: Trips
+
+		annotation SummarizationSetBy = Automatic
+
+	column CleanTrips
+		dataType: int64
+		isHidden
+		lineageTag: c001819e-c620-5aa6-8bf6-727eb8157e06
+		summarizeBy: none
+		sourceColumn: CleanTrips
+
+		annotation SummarizationSetBy = Automatic
+
+	column AirportTrips
+		dataType: int64
+		isHidden
+		lineageTag: efbfbb4e-01d4-5740-8964-3e5ef6a5c7e8
+		summarizeBy: none
+		sourceColumn: AirportTrips
+
+		annotation SummarizationSetBy = Automatic
+
+	column ScheduledTrips
+		dataType: int64
+		isHidden
+		lineageTag: b6c46e34-dfc7-5ea1-a0c5-5f6f79e6eb07
+		summarizeBy: none
+		sourceColumn: ScheduledTrips
+
+		annotation SummarizationSetBy = Automatic
+
+	column WaitMinClean
+		dataType: double
+		isHidden
+		lineageTag: d20b5db5-99da-5db6-b819-489c3a2003bb
+		summarizeBy: none
+		sourceColumn: WaitMinClean
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM0
+		dataType: int64
+		isHidden
+		lineageTag: 9b8a8d25-225a-5b39-8653-f8599d8ebd75
+		summarizeBy: none
+		sourceColumn: WM0
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM1
+		dataType: int64
+		isHidden
+		lineageTag: a84b92ee-cd4c-5f73-b4d8-e2879d3c91be
+		summarizeBy: none
+		sourceColumn: WM1
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM2
+		dataType: int64
+		isHidden
+		lineageTag: 1c1e130a-0ac9-5c95-b9f7-98f51cacb5c5
+		summarizeBy: none
+		sourceColumn: WM2
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM3
+		dataType: int64
+		isHidden
+		lineageTag: d7f50955-e607-5946-8452-698f239013ad
+		summarizeBy: none
+		sourceColumn: WM3
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM4
+		dataType: int64
+		isHidden
+		lineageTag: e684efc7-0efa-57a4-bb3e-6f18dcc5d72c
+		summarizeBy: none
+		sourceColumn: WM4
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM5
+		dataType: int64
+		isHidden
+		lineageTag: 4b4ca603-92c8-5898-a595-61993ecd78c6
+		summarizeBy: none
+		sourceColumn: WM5
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM6
+		dataType: int64
+		isHidden
+		lineageTag: dcc7fced-0000-5824-aaf8-fa03adcbbe75
+		summarizeBy: none
+		sourceColumn: WM6
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM7
+		dataType: int64
+		isHidden
+		lineageTag: a2db6a21-e466-52e8-9265-5769b1d848ea
+		summarizeBy: none
+		sourceColumn: WM7
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM8
+		dataType: int64
+		isHidden
+		lineageTag: b62c3234-1cfc-513c-9353-82b8a519f5d4
+		summarizeBy: none
+		sourceColumn: WM8
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM9
+		dataType: int64
+		isHidden
+		lineageTag: d08c1d21-fbd0-57ab-9883-69042ce73f22
+		summarizeBy: none
+		sourceColumn: WM9
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM10
+		dataType: int64
+		isHidden
+		lineageTag: d63b01a8-0b44-55f0-8482-82dcb042e720
+		summarizeBy: none
+		sourceColumn: WM10
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM11
+		dataType: int64
+		isHidden
+		lineageTag: 9f45151a-245f-5169-ac5a-92d6ed3ef7dc
+		summarizeBy: none
+		sourceColumn: WM11
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM12
+		dataType: int64
+		isHidden
+		lineageTag: 4a38f370-77eb-581e-80ad-a4fb9294710a
+		summarizeBy: none
+		sourceColumn: WM12
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM13
+		dataType: int64
+		isHidden
+		lineageTag: 725ced7b-c184-51e1-b743-8dc15d7b5df7
+		summarizeBy: none
+		sourceColumn: WM13
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM14
+		dataType: int64
+		isHidden
+		lineageTag: 55293dab-d83b-53d7-9605-de4a9908d287
+		summarizeBy: none
+		sourceColumn: WM14
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM15
+		dataType: int64
+		isHidden
+		lineageTag: 6bde4013-c741-525d-9fbc-fa8f3fe688d6
+		summarizeBy: none
+		sourceColumn: WM15
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM16
+		dataType: int64
+		isHidden
+		lineageTag: f43b42e9-d934-55fa-bec7-b99ad0899769
+		summarizeBy: none
+		sourceColumn: WM16
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM17
+		dataType: int64
+		isHidden
+		lineageTag: 8e43a174-2201-51f8-b75e-8c73338c01b7
+		summarizeBy: none
+		sourceColumn: WM17
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM18
+		dataType: int64
+		isHidden
+		lineageTag: e357e30f-7051-585a-84a1-eb88154857c8
+		summarizeBy: none
+		sourceColumn: WM18
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM19
+		dataType: int64
+		isHidden
+		lineageTag: c08b8586-cdb7-55a1-b4dc-7011d364fb53
+		summarizeBy: none
+		sourceColumn: WM19
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM20
+		dataType: int64
+		isHidden
+		lineageTag: f2e058f0-fd21-5666-9053-e2b7ad078d85
+		summarizeBy: none
+		sourceColumn: WM20
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM21
+		dataType: int64
+		isHidden
+		lineageTag: 438013ae-dbf9-59c1-b7c1-ec94b603eb32
+		summarizeBy: none
+		sourceColumn: WM21
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM22
+		dataType: int64
+		isHidden
+		lineageTag: 1d829aa2-8c54-5794-8d42-3d240d72d8cf
+		summarizeBy: none
+		sourceColumn: WM22
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM23
+		dataType: int64
+		isHidden
+		lineageTag: 7ec767fe-e97c-5711-a720-3ea84f8f950d
+		summarizeBy: none
+		sourceColumn: WM23
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM24
+		dataType: int64
+		isHidden
+		lineageTag: b04a0b3e-ddbe-549e-b02c-3ee5e9825e23
+		summarizeBy: none
+		sourceColumn: WM24
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM25
+		dataType: int64
+		isHidden
+		lineageTag: 9f1e24c7-91d8-5214-8121-b764a59cbced
+		summarizeBy: none
+		sourceColumn: WM25
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM26
+		dataType: int64
+		isHidden
+		lineageTag: 60770a31-de5e-5321-9fff-fd9c98b631f9
+		summarizeBy: none
+		sourceColumn: WM26
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM27
+		dataType: int64
+		isHidden
+		lineageTag: e37dda61-91a0-58c6-a7b6-002f53ca3d94
+		summarizeBy: none
+		sourceColumn: WM27
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM28
+		dataType: int64
+		isHidden
+		lineageTag: fe35f3fa-c25c-5e26-b3b0-af29b35ea64e
+		summarizeBy: none
+		sourceColumn: WM28
+
+		annotation SummarizationSetBy = Automatic
+
+	column WM29
+		dataType: int64
+		isHidden
+		lineageTag: d26fc7f8-b1de-5a42-b0f3-ae08a6624293
+		summarizeBy: none
+		sourceColumn: WM29
+
+		annotation SummarizationSetBy = Automatic
+
+	column Miles
+		dataType: double
+		isHidden
+		lineageTag: 992a15d8-5f60-5fe3-a3f7-848bd31d5dc5
+		summarizeBy: none
+		sourceColumn: Miles
+
+		annotation SummarizationSetBy = Automatic
+
+	column TripSec
+		dataType: int64
+		isHidden
+		lineageTag: 80bbb4fe-1131-5769-90f3-3413ab317dee
+		summarizeBy: none
+		sourceColumn: TripSec
+
+		annotation SummarizationSetBy = Automatic
+
+	column BaseFare
+		dataType: double
+		isHidden
+		lineageTag: 543f5879-919d-5db1-8e6d-66b4b917bfe1
+		summarizeBy: none
+		sourceColumn: BaseFare
+
+		annotation SummarizationSetBy = Automatic
+
+	column RiderFare
+		dataType: double
+		isHidden
+		lineageTag: 65eed28e-bdff-5e51-815e-d1aa5fd607a5
+		summarizeBy: none
+		sourceColumn: RiderFare
+
+		annotation SummarizationSetBy = Automatic
+
+	column DriverPay
+		dataType: double
+		isHidden
+		lineageTag: 5e25729f-c39b-52d8-ba01-b7cb363a9d4a
+		summarizeBy: none
+		sourceColumn: DriverPay
+
+		annotation SummarizationSetBy = Automatic
+
+	column Tips
+		dataType: double
+		isHidden
+		lineageTag: f4fc17ee-63a4-5953-9434-c23dc4a8ad25
+		summarizeBy: none
+		sourceColumn: Tips
+
+		annotation SummarizationSetBy = Automatic
+
+	column PriceTrips
+		dataType: int64
+		isHidden
+		lineageTag: 11bc7ad2-d1c3-53fb-86e0-863b8d7b3984
+		summarizeBy: none
+		sourceColumn: PriceTrips
+
+		annotation SummarizationSetBy = Automatic
+
+	column BaseFarePI
+		dataType: double
+		isHidden
+		lineageTag: eaf12bfe-c2a4-50b4-bf17-a55b2ea79fc1
+		summarizeBy: none
+		sourceColumn: BaseFarePI
+
+		annotation SummarizationSetBy = Automatic
+
+	column ExpectedFarePI
+		dataType: double
+		isHidden
+		lineageTag: a198375e-3c78-58fb-8f46-91b57d72786a
+		summarizeBy: none
+		sourceColumn: ExpectedFarePI
+
+		annotation SummarizationSetBy = Automatic
+
+	column PremiumTrips
+		dataType: int64
+		isHidden
+		lineageTag: 9a0a4e79-e184-551c-938d-584145b4195a
+		summarizeBy: none
+		sourceColumn: PremiumTrips
+
+		annotation SummarizationSetBy = Automatic
+
+	column Shared
+		dataType: int64
+		isHidden
+		lineageTag: d3d546ed-f724-51b6-9b2d-8f63f0b60c24
+		summarizeBy: none
+		sourceColumn: Shared
+
+		annotation SummarizationSetBy = Automatic
+
+	column DriverMin
+		dataType: double
+		isHidden
+		lineageTag: 769b04f4-b0c4-5e2f-8dcc-3d188982ea92
+		summarizeBy: none
+		sourceColumn: DriverMin
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ZoneHour = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fact_zone_hour.parquet")),
+				    Selected = Table.SelectColumns(Source, {"Date", "Hour", "ZoneID", "Company", "Trips", "CleanTrips", "AirportTrips", "ScheduledTrips", "WaitMinClean", "WM0", "WM1", "WM2", "WM3", "WM4", "WM5", "WM6", "WM7", "WM8", "WM9", "WM10", "WM11", "WM12", "WM13", "WM14", "WM15", "WM16", "WM17", "WM18", "WM19", "WM20", "WM21", "WM22", "WM23", "WM24", "WM25", "WM26", "WM27", "WM28", "WM29", "Miles", "TripSec", "BaseFare", "RiderFare", "DriverPay", "Tips", "PriceTrips", "BaseFarePI", "ExpectedFarePI", "PremiumTrips", "Shared", "DriverMin"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"Date", type date}, {"Hour", Int64.Type}, {"ZoneID", Int64.Type}, {"Company", type text}, {"Trips", Int64.Type}, {"CleanTrips", Int64.Type}, {"AirportTrips", Int64.Type}, {"ScheduledTrips", Int64.Type}, {"WaitMinClean", type number}, {"WM0", Int64.Type}, {"WM1", Int64.Type}, {"WM2", Int64.Type}, {"WM3", Int64.Type}, {"WM4", Int64.Type}, {"WM5", Int64.Type}, {"WM6", Int64.Type}, {"WM7", Int64.Type}, {"WM8", Int64.Type}, {"WM9", Int64.Type}, {"WM10", Int64.Type}, {"WM11", Int64.Type}, {"WM12", Int64.Type}, {"WM13", Int64.Type}, {"WM14", Int64.Type}, {"WM15", Int64.Type}, {"WM16", Int64.Type}, {"WM17", Int64.Type}, {"WM18", Int64.Type}, {"WM19", Int64.Type}, {"WM20", Int64.Type}, {"WM21", Int64.Type}, {"WM22", Int64.Type}, {"WM23", Int64.Type}, {"WM24", Int64.Type}, {"WM25", Int64.Type}, {"WM26", Int64.Type}, {"WM27", Int64.Type}, {"WM28", Int64.Type}, {"WM29", Int64.Type}, {"Miles", type number}, {"TripSec", Int64.Type}, {"BaseFare", type number}, {"RiderFare", type number}, {"DriverPay", type number}, {"Tips", type number}, {"PriceTrips", Int64.Type}, {"BaseFarePI", type number}, {"ExpectedFarePI", type number}, {"PremiumTrips", Int64.Type}, {"Shared", Int64.Type}, {"DriverMin", type number}}, "en-US"),
+				    Result = Typed
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

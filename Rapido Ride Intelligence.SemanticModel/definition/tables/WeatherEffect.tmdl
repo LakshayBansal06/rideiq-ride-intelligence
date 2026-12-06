@@ -1,0 +1,89 @@
+/// Fact: rain effect per borough with 90% bootstrap CI
+table WeatherEffect
+	lineageTag: f997c5d4-8ba4-5e8b-b848-a73cad1f8b4f
+
+	column Borough
+		dataType: string
+		lineageTag: 62c2e46a-cd08-5cf8-a2f9-4f35fb7da06d
+		summarizeBy: none
+		sourceColumn: Borough
+
+		annotation SummarizationSetBy = Automatic
+
+	column Metric
+		dataType: string
+		lineageTag: 48d11f96-0842-5488-b2a9-414db88e440e
+		summarizeBy: none
+		sourceColumn: Metric
+
+		annotation SummarizationSetBy = Automatic
+
+	column Effect
+		dataType: double
+		isHidden
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: ad66f2f6-6098-5938-ad43-2b948a08fdcf
+		summarizeBy: none
+		sourceColumn: Effect
+
+		annotation SummarizationSetBy = Automatic
+
+	column Lo
+		dataType: double
+		isHidden
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: 5f10b9c3-c4e1-507b-801d-a68ef62013d1
+		summarizeBy: none
+		sourceColumn: Lo
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hi
+		dataType: double
+		isHidden
+		formatString: +0.0%;-0.0%;0.0%
+		lineageTag: 7951b929-9bf6-5120-8ca9-c406633f8858
+		summarizeBy: none
+		sourceColumn: Hi
+
+		annotation SummarizationSetBy = Automatic
+
+	column WetHours
+		dataType: int64
+		isHidden
+		lineageTag: 498d1361-7cab-5b29-bfcb-f66b2fce977e
+		summarizeBy: none
+		sourceColumn: WetHours
+
+		annotation SummarizationSetBy = Automatic
+
+	column Hours
+		dataType: int64
+		isHidden
+		lineageTag: 3a6ee74c-e404-56ad-9196-2bdb8f46eb2f
+		summarizeBy: none
+		sourceColumn: Hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column Significant
+		dataType: string
+		lineageTag: d03a1715-7b4f-5db0-9091-3512c296a7cb
+		summarizeBy: none
+		sourceColumn: Significant
+
+		annotation SummarizationSetBy = Automatic
+
+	partition WeatherEffect = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fact_weather_effect.parquet")),
+				    Selected = Table.SelectColumns(Source, {"Borough", "Metric", "Effect", "Lo", "Hi", "WetHours", "Hours", "Significant"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"Borough", type text}, {"Metric", type text}, {"Effect", type number}, {"Lo", type number}, {"Hi", type number}, {"WetHours", Int64.Type}, {"Hours", Int64.Type}, {"Significant", type text}}, "en-US"),
+				    Result = Typed
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,8 @@
+/// Row-level security: sees only Staten Island (filters Zone, trips, plan, forecast and weather through Borough)
+role 'Staten Island manager'
+	modelPermission: read
+
+	tablePermission Borough = [Borough] == "Staten Island"
+
+	annotation PBI_Id = 3f7e0f96001b599fb50078ddf36b0380
+

@@ -1,0 +1,32 @@
+table Compare
+	lineageTag: 71d36434-a2ee-52b0-a9c2-d57e6ad224f7
+
+	calculationGroup
+		precedence: 10
+
+		calculationItem Value = SELECTEDMEASURE ()
+
+		calculationItem 'Weekly (complete weeks)' =
+				VAR _end = CALCULATE ( MAX ( ZoneHour[Date] ), ALLSELECTED ( 'Date' ) )
+				VAR _start = CALCULATE ( MIN ( ZoneHour[Date] ), ALLSELECTED ( 'Date' ) )
+				VAR _wk = MAX ( 'Date'[WeekStart] )
+				RETURN IF ( _wk + 6 <= _end && _wk >= _start, SELECTEDMEASURE () )
+
+	column Comparison
+		dataType: string
+		lineageTag: a6aeee33-6076-5959-b5ce-77b53bdd8aae
+		summarizeBy: none
+		sourceColumn: Name
+		sortByColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+
+	column Ordinal
+		dataType: int64
+		formatString: 0
+		lineageTag: 3713489f-3a5f-53e9-8b8f-1bea921fd777
+		summarizeBy: sum
+		sourceColumn: Ordinal
+
+		annotation SummarizationSetBy = Automatic
+

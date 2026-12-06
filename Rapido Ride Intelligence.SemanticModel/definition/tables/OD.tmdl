@@ -1,0 +1,62 @@
+/// Fact: pickup-to-dropoff flows
+table OD
+	lineageTag: de1432f9-221f-5838-9ede-47e1f8d51fa7
+
+	column PickupZoneID
+		dataType: int64
+		isHidden
+		lineageTag: 1bd23fb8-8ba3-5fbf-be20-cb0c503a67d2
+		summarizeBy: none
+		sourceColumn: PickupZoneID
+
+		annotation SummarizationSetBy = Automatic
+
+	column DropZoneID
+		dataType: int64
+		isHidden
+		lineageTag: 6fe13d82-aef0-5678-9a57-d6e311b21202
+		summarizeBy: none
+		sourceColumn: DropZoneID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Trips
+		dataType: int64
+		isHidden
+		lineageTag: c13af739-c171-5869-aa33-e1e219c61879
+		summarizeBy: none
+		sourceColumn: Trips
+
+		annotation SummarizationSetBy = Automatic
+
+	column Miles
+		dataType: double
+		isHidden
+		lineageTag: af408241-30b5-5954-b566-96222ae3c3b9
+		summarizeBy: none
+		sourceColumn: Miles
+
+		annotation SummarizationSetBy = Automatic
+
+	column RiderFare
+		dataType: double
+		isHidden
+		lineageTag: a3debbe4-e540-5c12-b554-f69d2f7ac088
+		summarizeBy: none
+		sourceColumn: RiderFare
+
+		annotation SummarizationSetBy = Automatic
+
+	partition OD = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "fact_od.parquet")),
+				    Selected = Table.SelectColumns(Source, {"PickupZoneID", "DropZoneID", "Trips", "Miles", "RiderFare"}),
+				    Typed = Table.TransformColumnTypes(Selected, {{"PickupZoneID", Int64.Type}, {"DropZoneID", Int64.Type}, {"Trips", Int64.Type}, {"Miles", type number}, {"RiderFare", type number}}, "en-US"),
+				    Result = Typed
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

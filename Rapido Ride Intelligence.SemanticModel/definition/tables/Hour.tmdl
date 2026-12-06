@@ -1,0 +1,52 @@
+/// Dimension: hour of day and time bands
+table Hour
+	lineageTag: b283b6e1-9dae-50c7-ad41-158d0725fa15
+
+	column Hour
+		dataType: int64
+		lineageTag: cb487a13-b43c-54d1-b193-2c508639347e
+		summarizeBy: none
+		sourceColumn: Hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column HourLabel
+		dataType: string
+		lineageTag: 17be32f2-14c8-59a8-b4c0-54c639845fb9
+		summarizeBy: none
+		sourceColumn: HourLabel
+		sortByColumn: Hour
+
+		annotation SummarizationSetBy = Automatic
+
+	column TimeBand
+		dataType: string
+		lineageTag: 43f13f10-a1fb-5373-adc7-e1f995b3f0a5
+		summarizeBy: none
+		sourceColumn: TimeBand
+		sortByColumn: BandSort
+
+		annotation SummarizationSetBy = Automatic
+
+	column BandSort
+		dataType: int64
+		isHidden
+		lineageTag: ea3d64bb-2519-5eec-b5bf-9d49d386aeca
+		summarizeBy: none
+		sourceColumn: BandSort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Hour = m
+		mode: import
+		source =
+				let
+				    Source = Table.TransformColumnTypes(Table.FromList({0..23}, Splitter.SplitByNothing(), {"Hour"}), {{"Hour", Int64.Type}}),
+				    AddLabel = Table.AddColumn(Source, "HourLabel", each if [Hour] = 0 then "12a" else if [Hour] < 12 then Text.From([Hour]) & "a" else if [Hour] = 12 then "12p" else Text.From([Hour] - 12) & "p", type text),
+				    AddBand = Table.AddColumn(AddLabel, "TimeBand", each if [Hour] < 5 then "Late night" else if [Hour] < 7 then "Early morning" else if [Hour] < 10 then "AM peak" else if [Hour] < 16 then "Midday" else if [Hour] < 20 then "PM peak" else "Evening", type text),
+				    Result = Table.AddColumn(AddBand, "BandSort", each if [Hour] < 5 then 0 else if [Hour] < 7 then 1 else if [Hour] < 10 then 2 else if [Hour] < 16 then 3 else if [Hour] < 20 then 4 else 5, Int64.Type)
+				in
+				    Result
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Rapido Ride Intelligence"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "6a8e9f1c-2b3d-4e5f-8a9b-0c1d2e3f4a5b"
+  }
+}

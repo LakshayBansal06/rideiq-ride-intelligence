@@ -1,0 +1,5 @@
+expression DataFolder = "C:\path\to\rideiq\Data\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 3bd786ef-5ced-5c9e-8c68-788d4ca39a12
+
+	annotation PBI_ResultType = Text
+

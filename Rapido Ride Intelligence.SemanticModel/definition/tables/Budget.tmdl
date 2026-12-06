@@ -1,0 +1,27 @@
+table Budget
+	lineageTag: aafb4b8c-b202-56d1-9ff5-d4561646bc07
+
+	column Hours
+		dataType: double
+		isHidden
+		lineageTag: accb4061-0910-5077-b9c0-3ee597daff3b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Hours]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Driver-hours / week'
+		dataType: string
+		lineageTag: f8be4a2e-cb8b-5409-85b6-54e36e93a8bd
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Driver-hours / week]
+		sortByColumn: Hours
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Budget = calculated
+		mode: import
+		source = DATATABLE ( "Hours", DOUBLE, "Driver-hours / week", STRING, { { 1000, "1K" }, { 2500, "2.5K" }, { 5000, "5K" }, { 10000, "10K" }, { 25000, "25K" }, { 50000, "50K" }, { 100000, "100K" } } )
+

@@ -1,0 +1,952 @@
+/// Every DAX measure, in display folders. Descriptions state definitions and assumptions.
+table 'Key Measures'
+	lineageTag: f35c55d1-a8b7-5ec1-b2e4-eb7d5247715f
+
+	/// All completed Uber/Lyft trips (TLC publishes completed trips only)
+	measure Trips = SUM ( ZoneHour[Trips] )
+		formatString: #,0
+		displayFolder: 1. Demand
+		lineageTag: ac7834cb-1977-5f70-b4b5-c2dca44e22ce
+
+	measure 'Trips (M)' = DIVIDE ( [Trips], 1000000 )
+		formatString: #,0.0\M
+		displayFolder: 1. Demand
+		lineageTag: d934a8a9-f4ad-5bb0-a349-3b339576232a
+
+	measure 'Trips (K)' = DIVIDE ( [Trips], 1000 )
+		formatString: #,0.0\K
+		displayFolder: 1. Demand
+		lineageTag: 537b820b-040d-5a65-9e03-23935201c94c
+
+	measure 'Trips (Text)' =
+			VAR _v = [Trips]
+			RETURN IF ( _v >= 1000000, FORMAT ( _v / 1000000, "0.0" ) & "M", IF ( _v >= 1000, FORMAT ( _v / 1000, "0.0" ) & "K", FORMAT ( _v, "0" ) ) )
+		displayFolder: 1. Demand
+		lineageTag: cf257c43-54f0-54ed-8245-598f2c173363
+
+	measure 'Days in Period' = DISTINCTCOUNT ( ZoneHour[Date] )
+		formatString: #,0
+		displayFolder: 1. Demand
+		lineageTag: f4330844-9f6e-5cfe-97f6-dec872ffc7cc
+
+	measure 'Avg Daily Trips' = DIVIDE ( [Trips], [Days in Period] )
+		formatString: #,0
+		displayFolder: 1. Demand
+		lineageTag: 88e3a387-8a75-5ce6-9cc8-3906733655ee
+
+	measure 'Avg Trips per Day' = DIVIDE ( [Trips], DISTINCTCOUNT ( ZoneHour[Date] ) )
+		formatString: #,0
+		displayFolder: 1. Demand
+		lineageTag: f4229088-162e-5b60-b606-599fc0124e9a
+
+	measure 'Peak Hour' = FORMAT ( TIME ( MAXX ( TOPN ( 1, VALUES ( 'Hour'[Hour] ), [Trips], DESC ), 'Hour'[Hour] ), 0, 0 ), "h AM/PM" )
+		displayFolder: 1. Demand
+		lineageTag: baac464a-3283-5f45-8ddb-567938971d65
+
+	measure 'Peak Hour Share' =
+			VAR _top = TOPN ( 1, VALUES ( 'Hour'[Hour] ), [Trips], DESC )
+			RETURN DIVIDE ( CALCULATE ( [Trips], _top ), [Trips] )
+		formatString: 0.0%
+		displayFolder: 1. Demand
+		lineageTag: 0063c3ea-39d0-5702-8b61-6fc1f24ac5da
+
+	measure 'Weekend Share' = DIVIDE ( CALCULATE ( [Trips], 'Date'[DayType] = "Weekend" ), [Trips] )
+		formatString: 0.0%
+		displayFolder: 1. Demand
+		lineageTag: 1e89c80a-0e8e-533c-ad61-5bcc815a1c68
+
+	measure 'Airport Trip %' = DIVIDE ( SUM ( ZoneHour[AirportTrips] ), [Trips] )
+		formatString: 0.0%
+		displayFolder: 1. Demand
+		lineageTag: 66b0e099-8137-518b-961b-85aff6de2c1f
+
+	measure 'Shared Ride %' = DIVIDE ( SUM ( ZoneHour[Shared] ), [Trips] )
+		formatString: 0.0%
+		displayFolder: 1. Demand
+		lineageTag: 47194fe5-3f3f-56f8-a893-6c8729126330
+
+	measure 'Company Share' = DIVIDE ( [Trips], CALCULATE ( [Trips], REMOVEFILTERS ( ZoneHour[Company] ) ) )
+		formatString: 0.0%
+		displayFolder: 1. Demand
+		lineageTag: b8005ed6-cfc4-54c1-8d06-66659253575e
+
+	measure 'Trips Context' = FORMAT ( [Avg Daily Trips], "#,0" ) & " trips a day"
+		displayFolder: 1. Demand
+		lineageTag: b2cc73f1-3207-5708-9965-eb498be2aac1
+
+	measure 'Daily Trips Context' =
+			VAR _wd = CALCULATE ( [Avg Daily Trips], 'Date'[DayType] = "Weekday" )
+			VAR _we = CALCULATE ( [Avg Daily Trips], 'Date'[DayType] = "Weekend" )
+			RETURN "weekday " & FORMAT ( _wd / 1000, "0" ) & "K · weekend " & FORMAT ( _we / 1000, "0" ) & "K a day"
+		displayFolder: 1. Demand
+		lineageTag: 6137c5af-6354-5760-a5f5-e9a53902ab25
+
+	/// Trips used for service metrics: excludes airport pickups and 30+ min request-to-pickup gaps (likely scheduled)
+	measure 'Clean Trips' = SUM ( ZoneHour[CleanTrips] )
+		formatString: #,0
+		displayFolder: 2. Service (clean trips)
+		lineageTag: 7629f886-46ac-55ed-ba96-830b44129ba9
+
+	measure 'Excluded Share' = 1 - DIVIDE ( [Clean Trips], [Trips] )
+		formatString: 0.0%
+		displayFolder: 2. Service (clean trips)
+		lineageTag: d483d815-5330-5cc2-bfae-aeb4278c59e1
+
+	measure 'Excluded Label' = FORMAT ( [Excluded Share], "0.0%" ) & " of trips excluded (airports " & FORMAT ( DIVIDE ( SUM ( ZoneHour[AirportTrips] ), [Trips] ), "0.0%" ) & ", likely scheduled " & FORMAT ( DIVIDE ( SUM ( ZoneHour[ScheduledTrips] ), [Trips] ), "0.0%" ) & ")"
+		displayFolder: 2. Service (clean trips)
+		lineageTag: c6578b2c-2424-5bc4-9071-5d9e402669ea
+
+	measure 'Avg Wait' = DIVIDE ( SUM ( ZoneHour[WaitMinClean] ), [Clean Trips] )
+		formatString: 0.0 \m\i\n
+		displayFolder: 2. Service (clean trips)
+		lineageTag: 3c548f5e-af99-53f5-96ae-790b86992694
+
+	/// Clean trips that waited 10+ minutes from request to pickup
+	measure 'Long Waits' = SUM ( ZoneHour[WM10] ) + SUM ( ZoneHour[WM11] ) + SUM ( ZoneHour[WM12] ) + SUM ( ZoneHour[WM13] ) + SUM ( ZoneHour[WM14] ) + SUM ( ZoneHour[WM15] ) + SUM ( ZoneHour[WM16] ) + SUM ( ZoneHour[WM17] ) + SUM ( ZoneHour[WM18] ) + SUM ( ZoneHour[WM19] ) + SUM ( ZoneHour[WM20] ) + SUM ( ZoneHour[WM21] ) + SUM ( ZoneHour[WM22] ) + SUM ( ZoneHour[WM23] ) + SUM ( ZoneHour[WM24] ) + SUM ( ZoneHour[WM25] ) + SUM ( ZoneHour[WM26] ) + SUM ( ZoneHour[WM27] ) + SUM ( ZoneHour[WM28] ) + SUM ( ZoneHour[WM29] )
+		formatString: #,0
+		displayFolder: 2. Service (clean trips)
+		lineageTag: f533b4a9-8b50-549d-9b68-a93217383a37
+
+	measure 'Long Wait %' = DIVIDE ( [Long Waits], [Clean Trips] )
+		formatString: 0.0%
+		displayFolder: 2. Service (clean trips)
+		lineageTag: 91b979ef-7882-50e7-8015-39cebd65edea
+
+	/// Clean trips picked up within 5 minutes
+	measure 'Fast Pickup %' = DIVIDE ( SUM ( ZoneHour[WM0] ) + SUM ( ZoneHour[WM1] ) + SUM ( ZoneHour[WM2] ) + SUM ( ZoneHour[WM3] ) + SUM ( ZoneHour[WM4] ), [Clean Trips] )
+		formatString: 0.0%
+		displayFolder: 2. Service (clean trips)
+		lineageTag: b24d7a90-4334-5e6a-bb2a-8184cbf4ff3b
+
+	measure 'Bucket Trips' = SWITCH ( SELECTEDVALUE ( 'Wait Minute'[Minute] ), 0, SUM ( ZoneHour[WM0] ), 1, SUM ( ZoneHour[WM1] ), 2, SUM ( ZoneHour[WM2] ), 3, SUM ( ZoneHour[WM3] ), 4, SUM ( ZoneHour[WM4] ), 5, SUM ( ZoneHour[WM5] ), 6, SUM ( ZoneHour[WM6] ), 7, SUM ( ZoneHour[WM7] ), 8, SUM ( ZoneHour[WM8] ), 9, SUM ( ZoneHour[WM9] ), 10, SUM ( ZoneHour[WM10] ), 11, SUM ( ZoneHour[WM11] ), 12, SUM ( ZoneHour[WM12] ), 13, SUM ( ZoneHour[WM13] ), 14, SUM ( ZoneHour[WM14] ), 15, SUM ( ZoneHour[WM15] ), 16, SUM ( ZoneHour[WM16] ), 17, SUM ( ZoneHour[WM17] ), 18, SUM ( ZoneHour[WM18] ), 19, SUM ( ZoneHour[WM19] ), 20, SUM ( ZoneHour[WM20] ), 21, SUM ( ZoneHour[WM21] ), 22, SUM ( ZoneHour[WM22] ), 23, SUM ( ZoneHour[WM23] ), 24, SUM ( ZoneHour[WM24] ), 25, SUM ( ZoneHour[WM25] ), 26, SUM ( ZoneHour[WM26] ), 27, SUM ( ZoneHour[WM27] ), 28, SUM ( ZoneHour[WM28] ), 29, SUM ( ZoneHour[WM29] ) )
+		formatString: #,0
+		displayFolder: 2. Service (clean trips)
+		lineageTag: 3a2d413b-29ba-5891-b6cc-418816c97ace
+
+	/// 50th percentile request-to-pickup wait, clean trips (interpolated within 1-min buckets)
+	measure 'Median Wait' =
+			VAR _target = 0.5 * [Clean Trips]
+			VAR _t = ADDCOLUMNS ( ALL ( 'Wait Minute'[Minute] ), "@c", [Bucket Trips] )
+			VAR _t2 = ADDCOLUMNS ( _t, "@cum", SUMX ( FILTER ( _t, 'Wait Minute'[Minute] <= EARLIER ( 'Wait Minute'[Minute] ) ), [@c] ) )
+			VAR _k = MINX ( FILTER ( _t2, [@cum] >= _target ), 'Wait Minute'[Minute] )
+			VAR _before = SUMX ( FILTER ( _t2, 'Wait Minute'[Minute] < _k ), [@c] )
+			VAR _in = MAXX ( FILTER ( _t2, 'Wait Minute'[Minute] = _k ), [@c] )
+			RETURN IF ( [Clean Trips] > 0, _k + DIVIDE ( _target - _before, _in ) )
+		formatString: 0.0 \m\i\n
+		displayFolder: 2. Service (clean trips)
+		lineageTag: 8b4299fa-efcb-577e-89e1-ec2fdfb567aa
+
+	/// 90th percentile request-to-pickup wait, clean trips
+	measure 'P90 Wait' =
+			VAR _target = 0.9 * [Clean Trips]
+			VAR _t = ADDCOLUMNS ( ALL ( 'Wait Minute'[Minute] ), "@c", [Bucket Trips] )
+			VAR _t2 = ADDCOLUMNS ( _t, "@cum", SUMX ( FILTER ( _t, 'Wait Minute'[Minute] <= EARLIER ( 'Wait Minute'[Minute] ) ), [@c] ) )
+			VAR _k = MINX ( FILTER ( _t2, [@cum] >= _target ), 'Wait Minute'[Minute] )
+			VAR _before = SUMX ( FILTER ( _t2, 'Wait Minute'[Minute] < _k ), [@c] )
+			VAR _in = MAXX ( FILTER ( _t2, 'Wait Minute'[Minute] = _k ), [@c] )
+			RETURN IF ( [Clean Trips] > 0, _k + DIVIDE ( _target - _before, _in ) )
+		formatString: 0.0 \m\i\n
+		displayFolder: 2. Service (clean trips)
+		lineageTag: d4b507f2-2d86-5ac5-8189-c30be3487759
+
+	measure 'Median Context' = "average " & FORMAT ( [Avg Wait], "0.0" ) & " min · " & FORMAT ( [Fast Pickup %], "0%" ) & " picked up in under 5"
+		displayFolder: 2. Service (clean trips)
+		lineageTag: 6bd78bc4-85e7-57ec-8774-3f687fd0fc03
+
+	measure 'Long Wait Context' = FORMAT ( [Long Waits] / 1000000, "0.0" ) & "M clean trips waited 10+ min"
+		displayFolder: 2. Service (clean trips)
+		lineageTag: a791ecd0-e1c2-5e02-873e-b47436f50e05
+
+	/// Colour of an hour by its 10+ min share vs the all-day share: red 30%+ above, amber 10%+ above
+	measure 'Hour Wait Color' =
+			VAR _r = DIVIDE ( [Long Wait %], CALCULATE ( [Long Wait %], REMOVEFILTERS ( 'Hour' ) ) )
+			RETURN SWITCH ( TRUE (), ISBLANK ( _r ), "#5B6170", _r >= 1.3, "#FF5C7A", _r >= 1.1, "#FFB020", "#2DD4BF" )
+		displayFolder: 2. Service (clean trips)
+		lineageTag: 773d0788-2cb7-5e78-af01-ef289369a254
+
+	measure 'Network Long Wait %' = CALCULATE ( [Long Wait %], REMOVEFILTERS ( Zone ), REMOVEFILTERS ( Borough ) )
+		formatString: 0.0%
+		displayFolder: 2. Service (clean trips)
+		lineageTag: fc79755d-9908-50a6-9189-b41b1e11ed1d
+
+	measure 'Long Wait vs Network' = DIVIDE ( [Long Wait %], [Network Long Wait %] )
+		formatString: 0.00x
+		displayFolder: 2. Service (clean trips)
+		lineageTag: b34110ee-ffad-5648-aea3-1cd537b60d38
+
+	measure 'Gap Color' =
+			VAR _r = [Long Wait vs Network]
+			RETURN SWITCH ( TRUE (), ISBLANK ( _r ), "#5B6170", _r >= 2, "#FF5C7A", _r >= 1.3, "#FFB020", "#2DD4BF" )
+		displayFolder: 2. Service (clean trips)
+		lineageTag: ae597783-e114-56ce-bfcb-f1803622bdc7
+
+	/// Non-airport zones with 1,000+ clean trips and a long-wait rate at least 2x the network
+	measure 'Red Zones' = COUNTROWS ( FILTER ( VALUES ( Zone[ZoneID] ), [Clean Trips] >= 1000 && [Long Wait vs Network] >= 2 ) )
+		formatString: 0
+		displayFolder: 2. Service (clean trips)
+		lineageTag: ef1c01cb-a31e-5027-8246-d7e87e503aca
+
+	measure 'Zones Served' = COUNTROWS ( FILTER ( VALUES ( Zone[ZoneID] ), [Clean Trips] >= 1000 ) )
+		formatString: 0
+		displayFolder: 2. Service (clean trips)
+		lineageTag: 7e987d8c-a7d2-5d3d-9659-d5a3133060a1
+
+	measure 'Red Zones Label' = "of " & FORMAT ( [Zones Served], "0" ) & " busy zones · 2x+ network"
+		displayFolder: 2. Service (clean trips)
+		lineageTag: 8d71d853-6c26-52ab-9653-9f2440f03abb
+
+	measure 'Top 8 Long Wait' =
+			VAR _rk = RANKX ( FILTER ( ALLSELECTED ( Zone[Zone] ), [Clean Trips] >= 1000 ), [Long Wait %], , DESC )
+			RETURN IF ( [Clean Trips] >= 1000 && _rk <= 8, [Long Wait %] )
+		formatString: 0.0%
+		displayFolder: 2. Service (clean trips)
+		lineageTag: d2d626d7-8a36-53b0-b7b6-4e006d4dcfe4
+
+	measure 'Borough Long Wait %' = IF ( [Trips] >= 0.01 * CALCULATE ( [Trips], REMOVEFILTERS ( Borough ) ), [Long Wait %] )
+		formatString: 0.0%
+		displayFolder: 2. Service (clean trips)
+		lineageTag: 115ea967-5fc2-56ab-947e-d264d77ecb40
+
+	measure 'Map X' = AVERAGE ( Zone[MapX] )
+		formatString: #,0
+		displayFolder: 2. Service (clean trips)
+		lineageTag: f076cb8f-4dad-5d96-8e10-03434c049edd
+
+	measure 'Map Y' = AVERAGE ( Zone[MapY] )
+		formatString: #,0
+		displayFolder: 2. Service (clean trips)
+		lineageTag: ed911933-3e51-58ad-8e58-933303f8d310
+
+	measure 'Wait Band Trips' =
+			SWITCH (
+			    SELECTEDVALUE ( 'Wait Band'[Order] ),
+			    1, SUM ( ZoneHour[WM0] ) + SUM ( ZoneHour[WM1] ) + SUM ( ZoneHour[WM2] ),
+			    2, SUM ( ZoneHour[WM3] ) + SUM ( ZoneHour[WM4] ),
+			    3, SUM ( ZoneHour[WM5] ) + SUM ( ZoneHour[WM6] ) + SUM ( ZoneHour[WM7] ) + SUM ( ZoneHour[WM8] ) + SUM ( ZoneHour[WM9] ),
+			    4, SUM ( ZoneHour[WM10] ) + SUM ( ZoneHour[WM11] ) + SUM ( ZoneHour[WM12] ) + SUM ( ZoneHour[WM13] ) + SUM ( ZoneHour[WM14] ),
+			    5, SUM ( ZoneHour[WM15] ) + SUM ( ZoneHour[WM16] ) + SUM ( ZoneHour[WM17] ) + SUM ( ZoneHour[WM18] ) + SUM ( ZoneHour[WM19] ) + SUM ( ZoneHour[WM20] ) + SUM ( ZoneHour[WM21] ) + SUM ( ZoneHour[WM22] ) + SUM ( ZoneHour[WM23] ) + SUM ( ZoneHour[WM24] ) + SUM ( ZoneHour[WM25] ) + SUM ( ZoneHour[WM26] ) + SUM ( ZoneHour[WM27] ) + SUM ( ZoneHour[WM28] ) + SUM ( ZoneHour[WM29] )
+			)
+		formatString: #,0
+		displayFolder: 2. Service (clean trips)
+		lineageTag: 6102aa4e-b8e6-528a-acfb-a99c50b1f3f0
+
+	measure 'Wait Band Share' = DIVIDE ( [Wait Band Trips], [Clean Trips] )
+		formatString: 0.0%
+		displayFolder: 2. Service (clean trips)
+		lineageTag: 8b2c2d08-99a9-5b36-9aef-f47c5a839d38
+
+	measure 'Wait Band Color' = IF ( SELECTEDVALUE ( 'Wait Band'[Order] ) >= 4, "#FF5C7A", IF ( SELECTEDVALUE ( 'Wait Band'[Order] ) = 3, "#FFB020", "#2DD4BF" ) )
+		displayFolder: 2. Service (clean trips)
+		lineageTag: 5ec23beb-a4d1-5326-97d6-6fe646eee573
+
+	measure 'Base Fare' = SUM ( ZoneHour[BaseFare] )
+		formatString: $#,0
+		displayFolder: 3. Pricing & drivers
+		lineageTag: 18d71f21-23dc-5927-8cbf-25719ca0c3e7
+
+	/// Base fare + tolls, taxes, congestion and airport fees (excl. tips)
+	measure 'Rider Spend' = SUM ( ZoneHour[RiderFare] )
+		formatString: $#,0
+		displayFolder: 3. Pricing & drivers
+		lineageTag: afbf1a76-83f8-55b4-986f-f0d4a61d9a24
+
+	/// Base fare / fare predicted by a per-month weekday 10am-2pm quadratic fare model (non-airport, non-shared trips)
+	measure 'Price Index' = DIVIDE ( SUM ( ZoneHour[BaseFarePI] ), SUM ( ZoneHour[ExpectedFarePI] ) )
+		formatString: 0.00
+		displayFolder: 3. Pricing & drivers
+		lineageTag: 64bf31c5-f9d8-5b49-87c2-be796cc2ade6
+
+	/// Share of priced trips charged 25%+ above the off-peak expected fare
+	measure 'Premium Trip %' = DIVIDE ( SUM ( ZoneHour[PremiumTrips] ), SUM ( ZoneHour[PriceTrips] ) )
+		formatString: 0.0%
+		displayFolder: 3. Pricing & drivers
+		lineageTag: 31f4e83f-44cf-561c-8aeb-7c840e062088
+
+	measure 'Avg Rider Fare' = DIVIDE ( [Rider Spend], [Trips] )
+		formatString: $#,0.00
+		displayFolder: 3. Pricing & drivers
+		lineageTag: dd811e05-e481-5edd-9fcc-1e4d5a2a7094
+
+	measure 'Driver Pay' = SUM ( ZoneHour[DriverPay] )
+		formatString: $#,0
+		displayFolder: 3. Pricing & drivers
+		lineageTag: 9cdff892-e1a7-5c03-b1e8-e7b328dca9ff
+
+	measure Tips = SUM ( ZoneHour[Tips] )
+		formatString: $#,0
+		displayFolder: 3. Pricing & drivers
+		lineageTag: d9732eac-d4ed-53fe-8a95-3289d613b160
+
+	measure 'Driver Pay Share' = DIVIDE ( [Driver Pay], [Base Fare] )
+		formatString: 0.0%
+		displayFolder: 3. Pricing & drivers
+		lineageTag: ef849f95-1dd8-54eb-ab87-98275e77c7fc
+
+	measure 'Platform Margin' = DIVIDE ( [Base Fare] - [Driver Pay], [Base Fare] )
+		formatString: 0.0%
+		displayFolder: 3. Pricing & drivers
+		lineageTag: 1fe2ea12-605b-58cb-ae2a-c37f21033e04
+
+	measure 'Tip Rate' = DIVIDE ( [Tips], [Base Fare] )
+		formatString: 0.0%
+		displayFolder: 3. Pricing & drivers
+		lineageTag: 920e3fa2-b0f5-574d-a248-fbfe4b91b8ff
+
+	/// Pay + tips per hour WITH a passenger. Excludes idle time and driving to pickups, so true hourly earnings are lower
+	measure 'Pay per On-trip Hour' = DIVIDE ( [Driver Pay] + [Tips], SUM ( ZoneHour[TripSec] ) / 3600 )
+		formatString: $#,0.00
+		displayFolder: 3. Pricing & drivers
+		lineageTag: ecd59add-59b4-5c5d-a4dd-6aa211c3cdbb
+
+	measure 'Avg Trip Minutes' = DIVIDE ( SUM ( ZoneHour[TripSec] ) / 60, [Trips] )
+		formatString: 0.0
+		displayFolder: 3. Pricing & drivers
+		lineageTag: 1b7e17d3-982d-56b2-a157-8bdd411a3df6
+
+	/// Driver pay (excl. tips) per completed trip
+	measure 'Driver Pay per Trip' = DIVIDE ( [Driver Pay], [Trips] )
+		formatString: $#,0.00
+		displayFolder: 3. Pricing & drivers
+		lineageTag: 149f3680-4de7-50f0-aee8-a0d99cfd108b
+
+	measure 'Pay per Trip Context' = FORMAT ( [Driver Pay Share], "0%" ) & " of the base fare · tips add " & FORMAT ( DIVIDE ( [Tips], [Trips] ), "$0.00" )
+		displayFolder: 3. Pricing & drivers
+		lineageTag: 1fd9b4e7-05b6-58b0-a26d-eb517b743f22
+
+	measure 'Premium Context' = "of priced trips · Uber " & FORMAT ( CALCULATE ( [Premium Trip %], ZoneHour[Company] = "Uber" ), "0%" ) & ", Lyft " & FORMAT ( CALCULATE ( [Premium Trip %], ZoneHour[Company] = "Lyft" ), "0%" )
+		displayFolder: 3. Pricing & drivers
+		lineageTag: 0f2c50ff-b5da-5eb7-b4ca-915a900f321a
+
+	measure 'Margin Context' = "of the base fare kept by the platform"
+		displayFolder: 3. Pricing & drivers
+		lineageTag: c062fdc7-c0be-59f0-b500-9f280b291afe
+
+	measure 'Spend Context' = "average fare " & FORMAT ( [Avg Rider Fare], "$0.00" ) & " incl. fees"
+		displayFolder: 3. Pricing & drivers
+		lineageTag: 25b924fa-1fa1-55f6-9104-07aa66c4a06f
+
+	measure 'Corr Context' = "24 hours · 10+ min share vs premium share"
+		displayFolder: 3. Pricing & drivers
+		lineageTag: bfe94b3c-14a3-500a-84e8-fe7682697f8b
+
+	/// Pearson r across the 24 hours of the day: 10+ min share vs share of trips priced 25%+ above off-peak
+	measure 'Price Wait Corr' =
+			VAR _t = ADDCOLUMNS ( VALUES ( 'Hour'[Hour] ), "@x", [Long Wait %], "@y", [Premium Trip %] )
+			VAR _mx = AVERAGEX ( _t, [@x] )
+			VAR _my = AVERAGEX ( _t, [@y] )
+			VAR _cov = SUMX ( _t, ( [@x] - _mx ) * ( [@y] - _my ) )
+			VAR _sx = SQRT ( SUMX ( _t, ( [@x] - _mx ) ^ 2 ) )
+			VAR _sy = SQRT ( SUMX ( _t, ( [@y] - _my ) ^ 2 ) )
+			RETURN DIVIDE ( _cov, _sx * _sy )
+		formatString: 0.00
+		displayFolder: 3. Pricing & drivers
+		lineageTag: e26dd7e6-a6fb-51a6-98f2-dc2f76561e74
+
+	measure 'Price Wait Subtitle' =
+			VAR _r = [Price Wait Corr]
+			VAR _w = SWITCH ( TRUE (), ABS ( _r ) >= 0.7, "strong", ABS ( _r ) >= 0.4, "moderate", "weak" )
+			RETURN "Each dot = one hour of the day · r = " & FORMAT ( _r, "0.00" ) & " (" & _w & IF ( _r >= 0, " positive", " negative" ) & ") · correlation, not cause"
+		displayFolder: 3. Pricing & drivers
+		lineageTag: 657f7571-4edd-5132-9b81-709f063a5d76
+
+	measure 'Rider Spend (Text)' =
+			VAR _v = [Rider Spend]
+			RETURN SWITCH ( TRUE (), _v >= 1000000000, FORMAT ( _v / 1000000000, "$0.00" ) & "B", _v >= 1000000, FORMAT ( _v / 1000000, "$0.0" ) & "M", FORMAT ( _v / 1000, "$0.0" ) & "K" )
+		displayFolder: 3. Pricing & drivers\Display
+		lineageTag: 3a9182c5-3c72-5008-8598-edc17a6ddbf0
+
+	measure 'Driver Pay (Text)' =
+			VAR _v = [Driver Pay]
+			RETURN SWITCH ( TRUE (), _v >= 1000000000, FORMAT ( _v / 1000000000, "$0.00" ) & "B", _v >= 1000000, FORMAT ( _v / 1000000, "$0.0" ) & "M", FORMAT ( _v / 1000, "$0.0" ) & "K" )
+		displayFolder: 3. Pricing & drivers\Display
+		lineageTag: c9e7e2c3-34e5-57a6-aefe-92dc8b7a97ca
+
+	measure 'Weather Effect' = SELECTEDVALUE ( WeatherEffect[Effect] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 4. Weather
+		lineageTag: a5ef4d59-7804-5cda-8111-887fbf01472f
+
+	measure 'Weather CI' = FORMAT ( SELECTEDVALUE ( WeatherEffect[Lo] ), "+0%;-0%" ) & " to " & FORMAT ( SELECTEDVALUE ( WeatherEffect[Hi] ), "+0%;-0%" )
+		displayFolder: 4. Weather
+		lineageTag: d3531947-89bc-5855-ab07-33f728fbecfc
+
+	measure 'Weather Effect Color' = IF ( SELECTEDVALUE ( WeatherEffect[Significant] ) = "Yes", "#FFC72C", "#7A8193" )
+		displayFolder: 4. Weather
+		lineageTag: ebe45b0f-1720-580f-a039-0b4eb1beff92
+
+	measure 'Rain Effect Waits' = CALCULATE ( SELECTEDVALUE ( WeatherEffect[Effect] ), WeatherEffect[Metric] = "Avg clean wait" )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 4. Weather
+		lineageTag: ef1b7632-302b-524a-9d6f-1d641e994dba
+
+	measure 'Rain Effect Trips' = CALCULATE ( SELECTEDVALUE ( WeatherEffect[Effect] ), WeatherEffect[Metric] = "Trips" )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 4. Weather
+		lineageTag: a1953b20-04d0-53ba-bf54-1bb3d61cda26
+
+	measure 'Rain Waits Color' = IF ( CALCULATE ( SELECTEDVALUE ( WeatherEffect[Significant] ), WeatherEffect[Metric] = "Avg clean wait" ) = "Yes", "#FFC72C", "#4B5368" )
+		displayFolder: 4. Weather
+		lineageTag: 74f172a2-0647-59ec-a00d-cb23232484ee
+
+	measure 'Rain Trips Color' = IF ( CALCULATE ( SELECTEDVALUE ( WeatherEffect[Significant] ), WeatherEffect[Metric] = "Trips" ) = "Yes", "#2DD4BF", "#4B5368" )
+		displayFolder: 4. Weather
+		lineageTag: 48fe2acb-c97c-573f-949d-3921f55b24f9
+
+	measure 'Rain Waits CI' = CALCULATE ( FORMAT ( SELECTEDVALUE ( WeatherEffect[Lo] ), "+0.0%;-0.0%" ) & " to " & FORMAT ( SELECTEDVALUE ( WeatherEffect[Hi] ), "+0.0%;-0.0%" ), WeatherEffect[Metric] = "Avg clean wait" )
+		displayFolder: 4. Weather
+		lineageTag: bc6df4cc-560d-5b65-9861-ce709ddc9091
+
+	measure 'Rain Trips CI' = CALCULATE ( FORMAT ( SELECTEDVALUE ( WeatherEffect[Lo] ), "+0.0%;-0.0%" ) & " to " & FORMAT ( SELECTEDVALUE ( WeatherEffect[Hi] ), "+0.0%;-0.0%" ), WeatherEffect[Metric] = "Trips" )
+		displayFolder: 4. Weather
+		lineageTag: 2b929564-d4d1-5958-bad5-921fc2600c54
+
+	measure 'Rain Wait Effect (NYC)' =
+			VAR _t = FILTER ( WeatherEffect, WeatherEffect[Metric] = "Avg clean wait" )
+			RETURN DIVIDE ( SUMX ( _t, WeatherEffect[Effect] * WeatherEffect[WetHours] ), SUMX ( _t, WeatherEffect[WetHours] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 4. Weather
+		lineageTag: 7cecdfd0-749c-54f5-8db9-73b02008d2d6
+
+	measure 'Rain Trips Effect (NYC)' =
+			VAR _t = FILTER ( WeatherEffect, WeatherEffect[Metric] = "Trips" )
+			RETURN DIVIDE ( SUMX ( _t, WeatherEffect[Effect] * WeatherEffect[WetHours] ), SUMX ( _t, WeatherEffect[WetHours] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 4. Weather
+		lineageTag: 1e10e458-8b2d-5b54-97ee-571df6748482
+
+	measure 'Rain Label' =
+			VAR _sig = CALCULATE ( COUNTROWS ( WeatherEffect ), WeatherEffect[Metric] = "Avg clean wait", WeatherEffect[Significant] = "Yes" )
+			RETURN "waits · significant in " & _sig & " of 5 boroughs"
+		displayFolder: 4. Weather
+		lineageTag: 13c78b8e-38b4-585e-abee-506d01149f2c
+
+	measure 'Actual Trips (Fcst)' = SUM ( Forecast[Trips] )
+		formatString: #,0
+		displayFolder: 5. Forecast
+		lineageTag: f1fd319c-22d4-5270-8c0a-6cedc4d70b11
+
+	/// Selected method: Mean of last 3 same weekdays (holiday-aware)
+	measure 'Model Forecast' = SUM ( Forecast[Model] )
+		formatString: #,0
+		displayFolder: 5. Forecast
+		lineageTag: 54d95f42-6ceb-5f60-8269-80efdc9693cb
+
+	/// Challenger: gradient boosting
+	measure 'ML Forecast' = SUM ( Forecast[ML] )
+		formatString: #,0
+		displayFolder: 5. Forecast
+		lineageTag: ab905c90-9465-56f1-9c65-b90256baeecc
+
+	/// Baseline: same weekday last week
+	measure 'Naive Forecast' = SUM ( Forecast[Naive] )
+		formatString: #,0
+		displayFolder: 5. Forecast
+		lineageTag: 2ba34916-7a96-513c-9a1a-c861a11a2929
+
+	measure 'Forecast Lower' = SUM ( Forecast[Lower] )
+		formatString: #,0
+		displayFolder: 5. Forecast
+		lineageTag: 85fe30bb-7112-5eaf-876d-3ced71e81fd3
+
+	measure 'Forecast Upper' = SUM ( Forecast[Upper] )
+		formatString: #,0
+		displayFolder: 5. Forecast
+		lineageTag: abaacb23-96c4-5fc8-9f5e-f2069ad3c42b
+
+	measure 'Model WAPE (borough-day)' =
+			VAR _t = FILTER ( Forecast, Forecast[Type] = "Backtest" && NOT ISBLANK ( Forecast[Model] ) )
+			RETURN DIVIDE ( SUMX ( _t, ABS ( Forecast[Trips] - Forecast[Model] ) ), SUMX ( _t, Forecast[Trips] ) )
+		formatString: 0.0%
+		displayFolder: 5. Forecast
+		lineageTag: 7d3f7a2c-e519-5673-bc38-0641ea26033c
+
+	measure 'ML WAPE (borough-day)' =
+			VAR _t = FILTER ( Forecast, Forecast[Type] = "Backtest" && NOT ISBLANK ( Forecast[ML] ) )
+			RETURN DIVIDE ( SUMX ( _t, ABS ( Forecast[Trips] - Forecast[ML] ) ), SUMX ( _t, Forecast[Trips] ) )
+		formatString: 0.0%
+		displayFolder: 5. Forecast
+		lineageTag: d1648de6-f6d7-56bb-8239-66a479875ef9
+
+	measure 'Naive WAPE (borough-day)' =
+			VAR _t = FILTER ( Forecast, Forecast[Type] = "Backtest" && NOT ISBLANK ( Forecast[Naive] ) )
+			RETURN DIVIDE ( SUMX ( _t, ABS ( Forecast[Trips] - Forecast[Naive] ) ), SUMX ( _t, Forecast[Trips] ) )
+		formatString: 0.0%
+		displayFolder: 5. Forecast
+		lineageTag: 7fbf0cbf-2dbf-5461-a49a-47c15a194394
+
+	/// Zone x band x day WAPE on the 2 held-out test weeks (Python backtest)
+	measure 'Zone WAPE Shipped (test)' = 0.1072
+		formatString: 0.0%
+		displayFolder: 5. Forecast
+		lineageTag: c66ce175-bf6c-556c-91b5-043650499aa2
+
+	measure 'Zone WAPE ML (test)' = 0.1045
+		formatString: 0.0%
+		displayFolder: 5. Forecast
+		lineageTag: 7d0f2600-0d1c-5b26-9457-71b670ab22a4
+
+	measure 'Zone WAPE Naive (test)' = 0.1115
+		formatString: 0.0%
+		displayFolder: 5. Forecast
+		lineageTag: 702cb8ee-6eb9-579d-aa46-0e33169b3edf
+
+	measure 'Shipped Method Label' = "3-week weekday average (validated)"
+		displayFolder: 5. Forecast
+		lineageTag: 49d38d3e-f65f-549a-b0a7-c9bb072f2ce5
+
+	/// Shipped minus plain-naive test WAPE (negative = shipped is better)
+	measure 'Diff vs Naive' = "-0.4 pp"
+		displayFolder: 5. Forecast
+		lineageTag: 3bd3d947-2194-5258-ad4b-924b6c8d97e2
+
+	measure 'Shipped vs Naive Label' = "90% CI -1.2 to +0.2 pp · not significant"
+		displayFolder: 5. Forecast
+		lineageTag: 5f270109-7c13-58bb-8823-c7726d394cc2
+
+	/// ML minus shipped test WAPE (negative = ML is better)
+	measure 'Diff vs ML' = "-0.3 pp"
+		displayFolder: 5. Forecast
+		lineageTag: 3fffc9c1-629b-5a4c-9318-6aa21263e175
+
+	measure 'ML Label' = "better on test (90% CI 0.1–0.5 pp)"
+		displayFolder: 5. Forecast
+		lineageTag: 1b0c50d8-2f40-5417-a3a0-e7b7e2214c84
+
+	measure 'P90 Error Label' = "borough-day APE: median 4.0%, P90 10.2%"
+		displayFolder: 5. Forecast
+		lineageTag: 3c4c0ce6-0ac9-5f93-bb0e-d41cfccf1081
+
+	measure 'Next 7 Days Forecast' = CALCULATE ( [Model Forecast], Forecast[Type] = "Forecast" )
+		formatString: #,0
+		displayFolder: 5. Forecast
+		lineageTag: f2c329eb-d3bd-5907-9ef3-36328113a79b
+
+	measure 'Next 7 Days (Text)' = FORMAT ( [Next 7 Days Forecast] / 1000000, "0.00" ) & "M"
+		displayFolder: 5. Forecast
+		lineageTag: 4d42eaa3-c274-576f-a0e4-ec9974a636ff
+
+	measure 'Last 7 Days Trips' =
+			VAR _end = CALCULATE ( MAX ( ZoneHour[Date] ), REMOVEFILTERS ( 'Date' ) )
+			RETURN CALCULATE ( [Trips], DATESBETWEEN ( 'Date'[Date], _end - 6, _end ), Zone[IsAirport] = "Non-airport" )
+		formatString: #,0
+		displayFolder: 5. Forecast
+		lineageTag: 53623f2c-97ff-561b-82f6-0c13f6adbf55
+
+	measure 'Forecast Growth Label' =
+			VAR _g = DIVIDE ( [Next 7 Days Forecast], [Last 7 Days Trips] ) - 1
+			RETURN IF ( ABS ( _g ) < 0.002, "≈ last week's weekday pattern", IF ( _g >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( _g ), "0.0%" ) & " vs last 7 days (non-airport)" )
+		displayFolder: 5. Forecast
+		lineageTag: d7c86a85-2a97-5859-be50-48db78724f0c
+
+	measure 'Forecast Grid' = DIVIDE ( CALCULATE ( [Model Forecast], Forecast[Type] = "Forecast" ), 1000 )
+		formatString: #,0.0\K
+		displayFolder: 5. Forecast
+		lineageTag: 5775ecb5-9954-5403-bd01-6fc64359bef4
+
+	measure 'Forecast Chart Title' = "Borough daily trips · 4 weekly backtests + next 7 days · shipped vs gradient boosting"
+		displayFolder: 5. Forecast
+		lineageTag: fe943ec5-a227-589c-9b1d-30b2d9b87b0a
+
+	/// ASSUMPTION (slider): extra driver-hours per week
+	measure 'Budget Hours' = SELECTEDVALUE ( Budget[Hours], 10000 )
+		formatString: #,0
+		displayFolder: 6. Plan & scenario
+		lineageTag: 4b1bd4c8-c88c-5e77-abe0-8a4ffa0c863e
+
+	/// ASSUMPTION (slider): incentive the platform pays on top of fares for one positioned driver-hour
+	measure 'Cost per Driver Hour' = SELECTEDVALUE ( 'Hourly Cost'[Cost], 5 )
+		formatString: $#,0
+		displayFolder: 6. Plan & scenario
+		lineageTag: 4caaf458-9d70-568b-a787-e6da16579eff
+
+	/// ASSUMPTION (slider): share of riders facing a 10+ min wait who are lost to a competitor or cancel
+	measure 'Loss Share' = SELECTEDVALUE ( 'Loss Share'[Share], 0.15 )
+		formatString: 0%
+		displayFolder: 6. Plan & scenario
+		lineageTag: 4a10af40-2f43-59fc-a65a-ff884967ebf1
+
+	/// 1 = measured supply elasticity, 2 = best case (every positioned driver serves at-risk riders)
+	measure 'Effect Mode' = SELECTEDVALUE ( Effect[Order], 1 )
+		formatString: 0
+		displayFolder: 6. Plan & scenario
+		lineageTag: cb3b6ae3-916f-5936-beb8-b988dbaef99d
+
+	/// Next-week forecast trips x recent 28-day 10+ min share, in slots above the volume floor (non-airport)
+	measure 'At-risk Trips (7d)' = CALCULATE ( SUM ( Plan[TripsAtRisk7d] ), Plan[InPlan] = 1 )
+		formatString: #,0
+		displayFolder: 6. Plan & scenario
+		lineageTag: 8e862367-283f-559f-867a-e00fdf3ee3ee
+
+	/// At-risk trips in low-volume slots below the floor: a coverage-policy question, not a staffing one
+	measure 'Structural At-risk (7d)' = CALCULATE ( SUM ( Plan[TripsAtRisk7d] ), Plan[InPlan] = 0 )
+		formatString: #,0
+		displayFolder: 6. Plan & scenario
+		lineageTag: 52b87cf7-229f-5f55-a5ad-4949813f2aa1
+
+	measure 'Structural Slots' = CALCULATE ( COUNTROWS ( Plan ), Plan[InPlan] = 0, Plan[LongWaitRate] >= 0.2 )
+		formatString: 0
+		displayFolder: 6. Plan & scenario
+		lineageTag: 969c9c06-8a53-5091-9e3d-9d7080f7ba32
+
+	measure 'Rescued Measured' = VAR _b = [Budget Hours] RETURN CALCULATE ( SUM ( PlanStep[Rescued] ), PlanStep[CumHours] <= _b )
+		formatString: #,0
+		displayFolder: 6. Plan & scenario
+		lineageTag: d0105e94-9f01-595c-864c-ae3b7fb6f199
+
+	measure 'Rescued Lo' = VAR _b = [Budget Hours] RETURN CALCULATE ( SUM ( PlanStep[RescuedLo] ), PlanStep[CumHours] <= _b )
+		formatString: #,0
+		displayFolder: 6. Plan & scenario
+		lineageTag: e4089ae8-a9bf-5594-b4be-a4dc59b864b6
+
+	measure 'Rescued Hi' = VAR _b = [Budget Hours] RETURN CALCULATE ( SUM ( PlanStep[RescuedHi] ), PlanStep[CumHours] <= _b )
+		formatString: #,0
+		displayFolder: 6. Plan & scenario
+		lineageTag: 42b383f6-142a-544c-ab20-11fff06d79f0
+
+	measure 'Rescued Best' = VAR _b = [Budget Hours] RETURN CALCULATE ( SUM ( PlanStep[RescuedBest] ), PlanStep[CumHours] <= _b )
+		formatString: #,0
+		displayFolder: 6. Plan & scenario
+		lineageTag: b1325d45-ffc5-5e19-8be4-e77ed13e56b8
+
+	/// Long waits avoided per week by the selected budget: measured elasticity, or the best-case bound
+	measure 'Rescued Trips (7d)' = IF ( [Effect Mode] = 2, [Rescued Best], [Rescued Measured] )
+		formatString: #,0
+		displayFolder: 6. Plan & scenario
+		lineageTag: 92e5aaf8-6e1f-53e7-9e7f-f40e0e2e10ab
+
+	measure Coverage = DIVIDE ( [Rescued Trips (7d)], [At-risk Trips (7d)] )
+		formatString: 0.0%
+		displayFolder: 6. Plan & scenario
+		lineageTag: 845dfd4f-7891-5411-8a42-279e09c3b9f1
+
+	measure 'Slots in Budget' = VAR _b = [Budget Hours] RETURN CALCULATE ( DISTINCTCOUNT ( PlanStep[SlotKey] ), PlanStep[CumHours] <= _b )
+		formatString: #,0
+		displayFolder: 6. Plan & scenario
+		lineageTag: b5637379-03c4-5db1-ac5c-3752dcf570df
+
+	measure 'Zones in Budget' = VAR _b = [Budget Hours] RETURN CALCULATE ( DISTINCTCOUNT ( PlanStep[ZoneID] ), PlanStep[CumHours] <= _b )
+		formatString: #,0
+		displayFolder: 6. Plan & scenario
+		lineageTag: eb133798-219d-5032-84c8-a0a6c790fa43
+
+	measure 'Hours Used' = VAR _b = [Budget Hours] RETURN CALCULATE ( SUM ( PlanStep[Hours] ), PlanStep[CumHours] <= _b )
+		formatString: #,0
+		displayFolder: 6. Plan & scenario
+		lineageTag: d4dee6d2-7734-5400-b4dc-5ef76efda83b
+
+	measure 'Weekly Cost' = [Hours Used] * [Cost per Driver Hour]
+		formatString: $#,0
+		displayFolder: 6. Plan & scenario
+		lineageTag: 3c806119-d54c-54fc-814e-ef0b5c536052
+
+	measure 'Avg Plan Fare' = CALCULATE ( DIVIDE ( SUMX ( Plan, Plan[AvgFare] * Plan[TripsAtRisk7d] ), SUM ( Plan[TripsAtRisk7d] ) ), Plan[InPlan] = 1 )
+		formatString: $#,0.00
+		displayFolder: 6. Plan & scenario
+		lineageTag: 9b438895-236e-5991-ae43-5882eda17211
+
+	measure 'Revenue Protected' = [Rescued Trips (7d)] * [Loss Share] * [Avg Plan Fare]
+		formatString: $#,0
+		displayFolder: 6. Plan & scenario
+		lineageTag: 1d22aa19-31e7-59e5-b131-becb21b78303
+
+	measure 'Revenue Range Label' = "net " & FORMAT ( [Rescued Trips (7d)] * 0.05 * [Avg Plan Fare] - [Weekly Cost], "$#,0;-$#,0" ) & " to " & FORMAT ( [Rescued Trips (7d)] * 0.40 * [Avg Plan Fare] - [Weekly Cost], "$#,0;-$#,0" ) & " at 5–40% churn"
+		displayFolder: 6. Plan & scenario
+		lineageTag: 63289317-0d1d-5333-bd4a-6e1b00138bc6
+
+	/// Share of long-wait riders who must otherwise be lost for the budget to pay for itself (assumption-free)
+	measure 'Break-even Loss Share' = DIVIDE ( [Weekly Cost], [Rescued Trips (7d)] * [Avg Plan Fare] )
+		formatString: 0.0%
+		displayFolder: 6. Plan & scenario
+		lineageTag: 3dcadd2c-8dcc-539c-8a41-c45c7cb5d69d
+
+	measure 'Break-even Label' =
+			VAR _b = [Break-even Loss Share]
+			RETURN IF ( _b > 1, "above 100%: cannot pay back on fares", "pays back at " & FORMAT ( _b, "0%" ) & "+ churn" )
+		displayFolder: 6. Plan & scenario
+		lineageTag: 20585539-92e2-5461-8f90-907c04c67767
+
+	measure 'Break-even Display' =
+			VAR _b = [Break-even Loss Share]
+			RETURN IF ( ISBLANK ( _b ), "–", IF ( _b > 1, ">100%", FORMAT ( _b, "0%" ) ) )
+		displayFolder: 6. Plan & scenario
+		lineageTag: b443c746-9470-568a-9b5c-7fc3348bfee5
+
+	measure 'Net Weekly Value' = [Revenue Protected] - [Weekly Cost]
+		formatString: $#,0;-$#,0
+		displayFolder: 6. Plan & scenario
+		lineageTag: 7f0b178b-a253-5b35-b37c-25f3151d1b22
+
+	measure 'Net Color' = IF ( [Net Weekly Value] >= 0, "#34D399", "#FF5C7A" )
+		displayFolder: 6. Plan & scenario
+		lineageTag: 1a74f864-3c7c-5cce-8820-a6bdfd91541e
+
+	measure 'Cost Label' = FORMAT ( [Hours Used], "#,0" ) & " h × " & FORMAT ( [Cost per Driver Hour], "$0" ) & "/h incentive"
+		displayFolder: 6. Plan & scenario
+		lineageTag: d9a982ca-1322-5d66-a6ca-d07617109433
+
+	measure 'Rescued Label' =
+			IF ( [Effect Mode] = 2, "best case · measured: " & FORMAT ( [Rescued Measured], "#,0" ),
+			    "90% CI " & FORMAT ( [Rescued Lo], "#,0" ) & "–" & FORMAT ( [Rescued Hi], "#,0" ) & " · best case " & FORMAT ( [Rescued Best], "#,0" ) )
+		displayFolder: 6. Plan & scenario
+		lineageTag: 7c12ad18-34da-52ce-8815-730d801dde24
+
+	measure 'Slots Label' = FORMAT ( [Slots in Budget], "#,0" ) & " slots in " & FORMAT ( [Zones in Budget], "0" ) & " zones · best first"
+		displayFolder: 6. Plan & scenario
+		lineageTag: de865116-1677-5799-a0be-ebcac1f47b1b
+
+	measure 'In Budget' = IF ( NOT ISEMPTY ( Plan ), IF ( [Hours Used] > 0, "● Yes", "○ Later" ) )
+		displayFolder: 6. Plan & scenario
+		lineageTag: 2557b5d3-3e44-5d53-96bc-e4b778450483
+
+	measure 'In Budget Color' = IF ( NOT ISEMPTY ( Plan ), IF ( [Hours Used] > 0, "#FFC72C", "#7A8193" ) )
+		displayFolder: 6. Plan & scenario
+		lineageTag: 189751c0-51e2-558a-8663-e2a0422e33ff
+
+	measure 'Plan Long Wait Rate' = DIVIDE ( SUMX ( Plan, Plan[LongWaitRate] * Plan[Trips28] ), SUM ( Plan[Trips28] ) )
+		formatString: 0.0%
+		displayFolder: 6. Plan & scenario
+		lineageTag: de982bcf-bbe0-5052-b9bb-723e2b5084dc
+
+	measure 'Plan Forecast Trips' = SUM ( Plan[ForecastTrips7d] )
+		formatString: #,0
+		displayFolder: 6. Plan & scenario
+		lineageTag: 54366b22-aa62-5f8b-bb06-58de821e4a28
+
+	/// Long waits avoided per extra driver-hour in the slot's first step (measured)
+	measure 'Plan Rescue Rate' = AVERAGE ( Plan[FirstStepRate] )
+		formatString: 0.000
+		displayFolder: 6. Plan & scenario
+		lineageTag: c94032e9-08f4-5959-ab3d-1924157b7966
+
+	measure 'Curve Visible' = MAX ( PlanCurve[BudgetHours] ) <= MAX ( Budget[Hours] )
+		displayFolder: 6. Plan & scenario
+		lineageTag: 137d8d48-a8ce-5d2d-85e2-e41fb051935f
+
+	measure 'Curve Coverage' = IF ( [Curve Visible], IF ( [Effect Mode] = 2, MAX ( PlanCurve[CoverageBest] ), MAX ( PlanCurve[Coverage] ) ) )
+		formatString: 0.0%
+		displayFolder: 6. Plan & scenario
+		lineageTag: 6e12a5b3-582a-5e3b-95fe-caf48fe657da
+
+	measure 'Curve Coverage Measured' = IF ( [Curve Visible], MAX ( PlanCurve[Coverage] ) )
+		formatString: 0.0%
+		displayFolder: 6. Plan & scenario
+		lineageTag: 4c88dcda-f8bc-5698-a2bf-a74d4b8c75c9
+
+	measure 'Curve Coverage Best' = IF ( [Curve Visible], MAX ( PlanCurve[CoverageBest] ) )
+		formatString: 0.0%
+		displayFolder: 6. Plan & scenario
+		lineageTag: 9fb4b367-d067-5a86-ab24-8cf2bb0e521e
+
+	measure 'Curve Rescued' = IF ( [Curve Visible], IF ( [Effect Mode] = 2, MAX ( PlanCurve[RescuedBest] ), MAX ( PlanCurve[Rescued] ) ) )
+		formatString: #,0
+		displayFolder: 6. Plan & scenario
+		lineageTag: c669fdf8-cabf-51b6-97bc-178d466e33fd
+
+	/// Fares kept at the selected churn share, along the rescue curve
+	measure 'Curve Bookings Protected' = [Curve Rescued] * [Loss Share] * [Avg Plan Fare]
+		formatString: $#,0
+		displayFolder: 6. Plan & scenario
+		lineageTag: 7ddcf898-a560-5d67-b495-8ac01939e625
+
+	measure 'Curve Cost' = IF ( [Curve Visible], MAX ( PlanCurve[BudgetHours] ) * [Cost per Driver Hour] )
+		formatString: $#,0
+		displayFolder: 6. Plan & scenario
+		lineageTag: 4190e9e3-0feb-549b-81bf-b255d2e1c953
+
+	measure 'Curve Coverage (Selected)' = IF ( MAX ( PlanCurve[BudgetHours] ) <= [Budget Hours], [Curve Coverage] )
+		formatString: 0.0%
+		displayFolder: 6. Plan & scenario
+		lineageTag: f75f8c5e-4a2e-5b92-b7b9-92991cb1ac0f
+
+	measure 'Plan Scope Label' = "busy slots · " & FORMAT ( [Structural Slots], "0" ) & " remote slots → policy"
+		displayFolder: 6. Plan & scenario
+		lineageTag: 2b4bcf76-4318-5ea3-acb9-f6e8d9cc00ac
+
+	measure 'Rescue Order Label' = "of " & FORMAT ( [Budget Hours], "#,0" ) & " budget"
+		displayFolder: 6. Plan & scenario
+		lineageTag: 2b989a87-bbf2-58cd-8e62-5591d909476b
+
+	measure 'Coverage Label' = IF ( [Effect Mode] = 2, "best-case bound", "measured effect" ) & " · of at-risk trips"
+		displayFolder: 6. Plan & scenario
+		lineageTag: 95f48e7a-379a-5762-b889-def0731e8705
+
+	measure 'Effect Label' = IF ( [Effect Mode] = 2, "Best case (upper bound)", "Measured from data" )
+		displayFolder: 6. Plan & scenario
+		lineageTag: 2237bf76-1833-5ef3-b04e-3c742b3e94bd
+
+	/// Wait elasticity to driver arrivals, busiest vs most remote supply quartile
+	measure 'Elasticity Label' = "busiest zones -0.12 · remote zones -0.04"
+		displayFolder: 6. Plan & scenario
+		lineageTag: 4be72172-990b-501b-9165-befff3c3e407
+
+	measure 'Heatmap Color' =
+			VAR _v = [Avg Trips per Day]
+			VAR _max = CALCULATE ( MAXX ( SUMMARIZE ( ZoneHour, 'Hour'[Hour], 'Date'[DayOfWeekNo] ), [Avg Trips per Day] ), ALLSELECTED ( 'Hour' ), ALLSELECTED ( 'Date'[DayShort], 'Date'[DayOfWeekNo] ) )
+			VAR _min = CALCULATE ( MINX ( SUMMARIZE ( ZoneHour, 'Hour'[Hour], 'Date'[DayOfWeekNo] ), [Avg Trips per Day] ), ALLSELECTED ( 'Hour' ), ALLSELECTED ( 'Date'[DayShort], 'Date'[DayOfWeekNo] ) )
+			VAR _r = DIVIDE ( _v - _min, _max - _min )
+			RETURN SWITCH ( TRUE (), ISBLANK ( _v ), "#12161E",
+			        _r < 0.111, "#161A23",
+			        _r < 0.222, "#1F2129",
+			        _r < 0.333, "#2E2A1F",
+			        _r < 0.444, "#4A3B17",
+			        _r < 0.556, "#6B5014",
+			        _r < 0.667, "#8F6711",
+			        _r < 0.778, "#B8820E",
+			        _r < 0.889, "#E0A40B",
+			        "#FFC72C" )
+		displayFolder: 7. Visual helpers
+		lineageTag: 1cc703bb-b2d0-561f-bb01-b1fc5d033f25
+
+	measure 'Forecast Grid Color' =
+			VAR _v = [Forecast Grid]
+			VAR _max = CALCULATE ( MAXX ( SUMMARIZE ( Forecast, Borough[Borough], Forecast[Date] ), [Forecast Grid] ), ALLSELECTED ( Borough ), ALLSELECTED ( Forecast[DayLabel], Forecast[Date] ) )
+			VAR _r = DIVIDE ( _v, _max )
+			RETURN SWITCH ( TRUE (), ISBLANK ( _v ), "#12161E",
+			        _r < 0.111, "#161A23",
+			        _r < 0.222, "#1F2129",
+			        _r < 0.333, "#2E2A1F",
+			        _r < 0.444, "#4A3B17",
+			        _r < 0.556, "#6B5014",
+			        _r < 0.667, "#8F6711",
+			        _r < 0.778, "#B8820E",
+			        _r < 0.889, "#E0A40B",
+			        "#FFC72C" )
+		displayFolder: 7. Visual helpers
+		lineageTag: 16b32b61-e32a-50b4-afff-d3cecbb78beb
+
+	measure 'Forecast Grid Font' =
+			VAR _max = CALCULATE ( MAXX ( SUMMARIZE ( Forecast, Borough[Borough], Forecast[Date] ), [Forecast Grid] ), ALLSELECTED ( Borough ), ALLSELECTED ( Forecast[DayLabel], Forecast[Date] ) )
+			RETURN IF ( DIVIDE ( [Forecast Grid], _max ) >= 0.6, "#111318", "#E8EAF0" )
+		displayFolder: 7. Visual helpers
+		lineageTag: 9c37458d-cfb7-5eaa-ad11-5064fc61b2e7
+
+	measure 'Trend Value' =
+			SWITCH ( SELECTEDVALUE ( 'Trend Metric'[Metric], "Trips" ),
+			    "Trips", [Trips], "Spend", [Rider Spend], "Pay", [Driver Pay], "Waits", [Long Waits] )
+		formatString: #,0
+		displayFolder: 7. Visual helpers
+		lineageTag: 9964a32b-83f0-5a1c-86c5-3a74000c1a2d
+
+	measure 'Trend 7D Avg' = AVERAGEX ( DATESINPERIOD ( 'Date'[Date], MAX ( 'Date'[Date] ), -7, DAY ), [Trend Value] )
+		formatString: #,0
+		displayFolder: 7. Visual helpers
+		lineageTag: 3d90aee1-b11f-56db-8a85-159d3bb4eef6
+
+	measure 'Trend Title' = "Daily " & SWITCH ( SELECTEDVALUE ( 'Trend Metric'[Metric], "Trips" ), "Spend", "rider spend", "Pay", "driver pay", "Waits", "long waits (10+ min)", "trips" ) & " with 7-day average · axis starts at zero"
+		displayFolder: 7. Visual helpers
+		lineageTag: bb62896f-10bc-528a-95af-f8f23eddca21
+
+	measure 'Top Destination Trips' = SUM ( OD[Trips] )
+		formatString: #,0
+		displayFolder: 7. Visual helpers
+		lineageTag: 89834458-5981-5c3f-a887-84009712556e
+
+	measure 'Top 10 Destinations' =
+			VAR _rk = RANKX ( ALLSELECTED ( 'Drop Zone'[Drop Zone] ), [Top Destination Trips], , DESC, DENSE )
+			RETURN IF ( _rk <= 10, [Top Destination Trips] )
+		formatString: #,0
+		displayFolder: 7. Visual helpers
+		lineageTag: 85b3aece-ce60-5779-88d3-5e40be174279
+
+	measure 'Tooltip Zone Name' = IF ( HASONEVALUE ( Zone[ZoneLabel] ), VALUES ( Zone[ZoneLabel] ), "Multiple zones" )
+		displayFolder: 7. Visual helpers
+		lineageTag: 7b125780-7ed0-5644-85da-84221345a2e8
+
+	measure 'Drill Zone Title' = IF ( HASONEVALUE ( Zone[ZoneLabel] ), "Zone deep-dive · " & VALUES ( Zone[ZoneLabel] ), "Zone deep-dive · right-click a zone and choose Drill through" )
+		displayFolder: 7. Visual helpers
+		lineageTag: 6f62fe7e-cbbd-5f52-a7a5-203923b1b93c
+
+	measure 'Peak Share Label' = FORMAT ( [Peak Hour Share], "0.0%" ) & " of all trips start in this hour"
+		displayFolder: 7. Visual helpers
+		lineageTag: f23c01e1-fa2c-5adc-ba98-0be840e0329b
+
+	measure 'Airport Label' = "excluded from wait and service KPIs"
+		displayFolder: 7. Visual helpers
+		lineageTag: 0ec468f1-dbb7-5e15-9f41-b2b0544e7456
+
+	measure 'Weekend Label' = "of trips are on Sat–Sun"
+		displayFolder: 7. Visual helpers
+		lineageTag: 6bf979e0-5b14-592e-9ae6-b4421ca73af9
+
+	measure 'Wait Spread Label' = "median " & FORMAT ( [Median Wait], "0.0" ) & " · average " & FORMAT ( [Avg Wait], "0.0" ) & " min"
+		displayFolder: 7. Visual helpers
+		lineageTag: 302e3cbf-1d3d-531a-bfed-bce65b02c293
+
+	measure 'P90 Label' = "1 in 10 riders waits longer than this"
+		displayFolder: 7. Visual helpers
+		lineageTag: 2ef1ac54-d36c-57ce-8a7c-78ebbe04f9bf
+
+	measure 'Header Subtitle' =
+			VAR _b = IF ( ISFILTERED ( Borough[Borough] ), CONCATENATEX ( VALUES ( Borough[Borough] ), Borough[Borough], ", " ), "All boroughs" )
+			VAR _c = IF ( ISFILTERED ( ZoneHour[Company] ), CONCATENATEX ( VALUES ( ZoneHour[Company] ), ZoneHour[Company], " + " ), "Uber + Lyft" )
+			RETURN _b & "  ·  " & _c & "  ·  " & FORMAT ( CALCULATE ( MIN ( ZoneHour[Date] ) ), "d mmm" ) & " – " & FORMAT ( CALCULATE ( MAX ( ZoneHour[Date] ) ), "d mmm yyyy" )
+		displayFolder: 9. Narrative
+		lineageTag: a0156160-718f-5e29-a91c-ebf65f627d0b
+
+	measure 'Headline Overview' =
+			VAR _all = MAXX ( TOPN ( 1, VALUES ( Borough[Borough] ), [Long Wait %], DESC ), Borough[Borough] )
+			VAR _big = MAXX ( TOPN ( 1, FILTER ( VALUES ( Borough[Borough] ), [Trips] >= 0.02 * CALCULATE ( [Trips], REMOVEFILTERS ( Borough ) ) ), [Long Wait %], DESC ), Borough[Borough] )
+			VAR _pct = FORMAT ( CALCULATE ( [Long Wait %], Borough[Borough] = _all ), "0.0%" )
+			VAR _tail = IF ( _all = _big, "worst in " & _all & " (" & _pct & ")",
+			    "worst in " & _all & " (" & _pct & ", low volume) and " & _big & " (" & FORMAT ( CALCULATE ( [Long Wait %], Borough[Borough] = _big ), "0.0%" ) & ")" )
+			RETURN FORMAT ( [Avg Daily Trips], "#,0" ) & " trips a day. Median wait " & FORMAT ( [Median Wait], "0.0" ) & " min, but 1 in 10 riders waits over "
+			    & FORMAT ( [P90 Wait], "0" ) & " min; long waits are " & _tail & "."
+		displayFolder: 9. Narrative
+		lineageTag: 1dc9574b-8f32-500c-9196-5fa22a9fd3a0
+
+	measure 'Headline Demand' =
+			"Demand peaks at " & [Peak Hour] & ". Rain barely moves trip volume (" & FORMAT ( [Rain Trips Effect (NYC)], "+0.0%;-0.0%" )
+			    & ") but lengthens waits " & FORMAT ( [Rain Wait Effect (NYC)], "+0.0%;-0.0%" ) & " after controlling for hour-of-week and date."
+		displayFolder: 9. Narrative
+		lineageTag: 45cf3913-936c-52f4-80f4-dd07f13fc792
+
+	measure 'Headline Service' =
+			VAR _band = MAXX ( TOPN ( 1, VALUES ( 'Hour'[TimeBand] ), [Long Wait %], DESC ), 'Hour'[TimeBand] )
+			RETURN FORMAT ( [Red Zones], "0" ) & " busy non-airport zones run at 2x+ the network long-wait rate; the worst band is "
+			    & LOWER ( _band ) & " (" & FORMAT ( CALCULATE ( [Long Wait %], 'Hour'[TimeBand] = _band ), "0.0%" ) & " of clean trips wait 10+ min)."
+		displayFolder: 9. Narrative
+		lineageTag: 51ce94a0-ad4e-5c15-af0f-7392dee11dfd
+
+	measure 'Headline Drivers' =
+			VAR _r = [Price Wait Corr]
+			VAR _w = SWITCH ( TRUE (), ABS ( _r ) >= 0.7, "strongly", ABS ( _r ) >= 0.4, "moderately", "only weakly" )
+			RETURN "Drivers keep " & FORMAT ( [Driver Pay Share], "0%" ) & " of the base fare (" & FORMAT ( [Driver Pay per Trip], "$0.00" ) & " a trip). "
+			    & FORMAT ( [Premium Trip %], "0%" ) & " of trips cost 25%+ over off-peak, " & _w & " linked to long waits (r = " & FORMAT ( _r, "0.00" ) & ")."
+		displayFolder: 9. Narrative
+		lineageTag: e2505063-1d34-550a-b18a-a545ba3e8a45
+
+	measure 'Headline Forecast' =
+			"Next 7 days: " & FORMAT ( [Next 7 Days Forecast] / 1000000, "0.00" ) & "M non-airport trips. Methods land within 0.7 pp "
+			    & "(~11% zone error); ML won test, the 3-week average won validation and ships."
+		displayFolder: 9. Narrative
+		lineageTag: aaf44839-fdc9-5910-ac47-3fff42734bbf
+
+	measure 'Headline Plan' =
+			FORMAT ( [Budget Hours], "#,0" ) & " extra driver-hours a week avoid about " & FORMAT ( [Rescued Trips (7d)], "#,0" ) & " of "
+			    & FORMAT ( [At-risk Trips (7d)], "#,0" ) & " long waits (" & FORMAT ( [Coverage], "0.0%" ) & ", " & LOWER ( [Effect Label] )
+			    & "). Extra drivers help most in the busiest zones."
+		displayFolder: 9. Narrative
+		lineageTag: 2b319f3f-1a72-52fd-bd13-501e0a6cac25
+
+	measure 'Headline Scenario' =
+			VAR _be = [Break-even Loss Share]
+			RETURN "A " & FORMAT ( [Cost per Driver Hour], "$0" ) & "/h incentive on this budget costs " & FORMAT ( [Weekly Cost], "$#,0" ) & " a week. "
+			    & IF ( _be > 1, "Even if every long-wait rider churned it would not pay back: pilot before funding.",
+			         "It pays back if " & FORMAT ( _be, "0%" ) & "+ of riders who wait 10+ min would otherwise churn." )
+		displayFolder: 9. Narrative
+		lineageTag: 41f95dd2-29be-5bdd-b23b-a218b78dff8d
+
+	column _
+		dataType: string
+		isHidden
+		lineageTag: af6f51e5-975e-534d-90a5-207d8858dee1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [_]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Key Measures' = calculated
+		mode: import
+		source = ROW ( "_", BLANK () )
+
